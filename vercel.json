@@ -14,10 +14,6 @@
       "destination": "/tentang.html"
     },
     {
-      "source": "/(panduan|guide|manual)",
-      "destination": "/panduan.html"
-    },
-    {
       "source": "/(overview|products|sessions|reports|profile|feedback|admin|settings)",
       "destination": "/index.html"
     }
