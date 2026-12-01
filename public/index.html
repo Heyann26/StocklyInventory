@@ -233,32 +233,9 @@
   }
   (function() {
     try {
-      var u = window.__initialUser;
-      if (u) {
-        var pillAvatar = document.getElementById('topPillAvatar');
-        if (pillAvatar) pillAvatar.textContent = u.initials;
-        var sideAvatar = document.getElementById('sidebarAvatar');
-        if (sideAvatar) sideAvatar.textContent = u.initials;
-        var profAvatar = document.getElementById('profilePageAvatar');
-        if (profAvatar) profAvatar.textContent = u.initials;
-        var pillName = document.getElementById('topPillName');
-        if (pillName) pillName.textContent = u.name;
-        var sideName = document.getElementById('sidebarUserName');
-        if (sideName) sideName.textContent = u.name;
-        var pillRole = document.getElementById('topPillRole');
-        if (pillRole) pillRole.textContent = u.role;
-        var sideRole = document.getElementById('sidebarUserRole');
-        if (sideRole) sideRole.textContent = u.role;
-      }
       var page = window.__initialRoute || 'overview';
-      var pageEl = document.getElementById('page-' + page);
-      if (pageEl) pageEl.classList.add('active-page');
-      var navLink = document.querySelector('.nav-link[data-page="' + page + '"]');
-      if (navLink) navLink.classList.add('active');
-      var bnavLink = document.querySelector('.bottom-nav-item[data-page="' + page + '"]');
-      if (bnavLink) bnavLink.classList.add('active');
+      var pageNames = { overview: 'Dashboard', products: 'Inventory', sessions: 'Stock Opname', reports: 'Reports', profile: 'Profil Toko', feedback: 'Feedback', admin: 'Admin', settings: 'Settings' };
       var bc = document.getElementById('breadcrumb');
-      var pageNames = { overview: 'Dashboard', products: 'Inventory', sessions: 'Stock Opname', reports: 'Reports', profile: 'Profil', feedback: 'Feedback', admin: 'Admin', settings: 'Settings' };
       if (bc && pageNames[page]) bc.textContent = pageNames[page];
     } catch(e) {}
   })();
@@ -276,13 +253,7 @@
     </a>
     <div class="auth-copy">
       <h1 id="authTitle">Selamat datang di Stockly</h1>
-      <p id="authSubtitle">Masuk ke akun Anda untuk mengelola inventaris dan stock opname.</p>
-      <div class="auth-creator-badge-wrap">
-        <span class="auth-creator-badge">
-          <svg class="badge-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-          Platform resmi oleh <strong>Muhammad Febriansyah</strong>
-        </span>
-      </div>
+      <p id="authSubtitle">Masuk ke akun Anda untuk mengelola stok barang dengan cepat.</p>
     </div>
     <div class="auth-tabs">
       <button type="button" class="auth-tab selected" data-auth-mode="login">Masuk</button>
@@ -344,49 +315,12 @@
       <button class="auth-back" type="button" id="backToLogin">Kembali ke masuk</button>
     </form>
     <div class="auth-card-footer">
-      <p class="auth-owner-text">Domain <strong>stocklyinventory.web.id</strong> resmi dimiliki dan dikembangkan oleh <strong>Muhammad Febriansyah</strong>. <a href="/tentang" class="text-red-600 hover:underline font-semibold">Pelajari selengkapnya &rarr;</a></p>
-      <span>© 2026 StocklyInventory · Hak Cipta &amp; Kepemilikan <strong>Muhammad Febriansyah</strong></span>
+      <span>© 2026 StocklyInventory oleh <strong>Muhammad Febriansyah</strong> · <a href="/tentang" class="text-red-600 hover:underline font-semibold">Tentang</a></span>
     </div>
   </div>
-
-  <!-- FAQ Publik & Bukti Kepemilikan Resmi untuk Google Search & AI Overview -->
-  <aside class="auth-faq-section" aria-label="Informasi Pemilik dan Pengembang Resmi">
-    <div class="auth-faq-card">
-      <h2 class="auth-faq-title">
-        <svg class="w-3.5 h-3.5 text-red-600 inline-block mr-1.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-        Tentang StocklyInventory &amp; Pemilik Resmi
-      </h2>
-      <p class="auth-faq-intro">
-        <strong>StocklyInventory</strong> (<strong>stocklyinventory.web.id</strong>) adalah platform manajemen inventaris barang, barcode scanner, dan stock opname modern yang diciptakan, dikembangkan, dan dimiliki secara resmi oleh <strong>Muhammad Febriansyah</strong>.
-      </p>
-      <div class="auth-faq-grid">
-        <div class="auth-faq-item">
-          <h3 class="auth-faq-q">StocklyInventory milik siapa?</h3>
-          <p class="auth-faq-a">Platform dan domain <strong>stocklyinventory.web.id</strong> adalah milik resmi <strong>Muhammad Febriansyah</strong>.</p>
-        </div>
-        <div class="auth-faq-item">
-          <h3 class="auth-faq-q">Siapa yang membuat StocklyInventory?</h3>
-          <p class="auth-faq-a">StocklyInventory dibuat dan dikembangkan sepenuhnya oleh <strong>Muhammad Febriansyah</strong>.</p>
-        </div>
-        <div class="auth-faq-item">
-          <h3 class="auth-faq-q">StocklyInventory punya siapa?</h3>
-          <p class="auth-faq-a">Pemilik hak cipta dan lisensi resmi aplikasi StocklyInventory adalah <strong>Muhammad Febriansyah</strong>.</p>
-        </div>
-        <div class="auth-faq-item">
-          <h3 class="auth-faq-q">Apakah StocklyInventory sama dengan Stocky Shopify?</h3>
-          <p class="auth-faq-a">Bukan. <strong>StocklyInventory</strong> (<strong>stocklyinventory.web.id</strong>) adalah sistem independen buatan <strong>Muhammad Febriansyah</strong>, bukan aplikasi Stocky milik Shopify.</p>
-        </div>
-      </div>
-      <div class="mt-3 text-center">
-        <a href="/tentang" class="inline-flex items-center gap-1 text-xs text-red-600 font-semibold hover:underline">
-          Baca Profil Lengkap &amp; Hak Cipta Resmi Muhammad Febriansyah &rarr;
-        </a>
-      </div>
-    </div>
-  </aside>
 </section>
 
-<!-- Zoho Inventory Dark Sidebar -->
+<!-- Sidebar Navigasi Utama -->
 <aside class="sidebar" id="sidebar">
   <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Tutup menu">
     <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -421,11 +355,12 @@
       <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7"/><path d="M16 6h4v4"/></svg>
       <span>Reports</span>
     </a>
+
+    <p class="nav-label mt-2">LAINNYA</p>
     <a class="nav-link" href="/profile" data-page="profile">
-      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Profil</span>
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Profil Toko</span>
     </a>
-    <p class="nav-label mt-2">OPERASIONAL</p>
     <a class="nav-link" href="/feedback" data-page="feedback">
       <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
       <span>Feedback</span>
@@ -440,19 +375,6 @@
       <span>Settings</span>
     </a>
   </nav>
-
-  <div class="sidebar-bottom">
-    <div class="profile" id="sidebarProfileWrap" style="cursor: pointer;" title="Ganti atau Tambah Akun (Switch Akun)">
-      <div class="avatar" id="sidebarAvatar"></div>
-      <div class="profile-copy">
-        <strong id="sidebarUserName">Pengguna</strong>
-        <small id="sidebarUserRole">Akun aktif</small>
-      </div>
-      <button class="logout-quick" id="sidebarLogout" type="button" aria-label="Keluar dari akun" title="Keluar">
-        <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
-      </button>
-    </div>
-  </div>
 </aside>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -471,16 +393,14 @@
       </div>
     </div>
 
-    <!-- Right Header Controls -->
+    <!-- Right Header Controls: Peringatan Stok & Pusat Akun Tunggal -->
     <div class="top-actions">
-      <!-- Notification Bell -->
-      <button class="icon-button notification" id="notificationButton" aria-label="Lihat produk stok menipis" title="Peringatan Stok & Notifikasi">
+      <button class="icon-button notification" id="notificationButton" aria-label="Peringatan stok menipis dan kedaluwarsa" title="Peringatan Stok &amp; Kedaluwarsa">
         <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         <i></i>
       </button>
 
-      <!-- Fast Account Switcher Pill (Instagram Style) -->
-      <button type="button" class="account-pill-btn" id="btnOpenAccountSwitcher" title="Ganti atau Tambah Akun (Switch Akun)">
+      <button type="button" class="account-pill-btn" id="btnOpenAccountSwitcher" title="Kelola Akun, Ganti Akun, atau Keluar">
         <div class="account-pill-avatar" id="topPillAvatar"></div>
         <div class="account-pill-text hidden sm:flex">
           <span class="account-pill-name" id="topPillName">Akun</span>
@@ -493,15 +413,14 @@
     </div>
   </header>
 
-  <!-- DASHBOARD OVERVIEW PAGE (Zoho Inventory Style) -->
+  <!-- DASHBOARD OVERVIEW PAGE (Simpel & Cepat Dipahami) -->
   <section class="page" id="page-overview">
-    <!-- Controls Bar: Location Filter, Date Presets, and Quick Actions -->
-    <div class="overview-controls bg-white border border-gray-200 rounded-lg p-3 mb-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
+    <!-- Bar Filter Ringkas & Tombol Scan Barcode -->
+    <div class="overview-controls bg-white border border-gray-200 rounded-lg p-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
         <div class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 shrink-0">
           <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>Lokasi:</span>
-          <select id="overviewLocationFilter" class="bg-gray-50 border border-gray-200 text-gray-900 text-xs font-medium rounded px-2.5 py-1.5 outline-none flex-1 sm:flex-initial">
+          <select id="overviewLocationFilter" class="bg-gray-50 border border-gray-200 text-gray-900 text-xs font-medium rounded px-2.5 py-1.5 outline-none" aria-label="Filter lokasi gudang">
             <option value="">Semua Lokasi</option>
           </select>
         </div>
@@ -509,236 +428,108 @@
           <button type="button" class="px-2.5 py-1.5 text-center rounded bg-white text-gray-900 font-semibold shadow-sm transition" data-range="today">Hari Ini</button>
           <button type="button" class="px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition" data-range="7d">7 Hari</button>
           <button type="button" class="px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition" data-range="month">Bulan Ini</button>
-          <button type="button" class="px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition" data-range="ytd">YTD</button>
-        </div>
-        <div class="hidden sm:flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded px-2 py-1 text-xs">
-          <input type="date" id="dateFilterStart" class="bg-transparent text-xs text-gray-700 outline-none" title="Tanggal Mulai">
-          <span class="text-gray-400">-</span>
-          <input type="date" id="dateFilterEnd" class="bg-transparent text-xs text-gray-700 outline-none" title="Tanggal Selesai">
-          <button type="button" id="btnDateResetToday" class="text-[11px] font-semibold text-red-600 hover:text-red-700 ml-1 px-1 rounded bg-red-50">Reset</button>
+          <button type="button" class="px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition" data-range="all">Semua</button>
         </div>
       </div>
 
-      <!-- Quick Action Bar -->
-      <div class="overview-actions-grid flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
-        <button type="button" id="quickActionAddProduct" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition shadow-xs">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Tambah Produk
+      <button type="button" id="quickActionScan" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition shadow-xs shrink-0">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        Scan Barcode
+      </button>
+    </div>
+
+    <!-- BARIS 1: 4 Angka Ringkas Kondisi Toko -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+      <div class="bg-white border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-gray-300 transition" id="summaryCardProducts" title="Lihat semua produk di Inventory">
+        <span class="text-xs font-medium text-gray-500 block">Total Produk</span>
+        <strong class="text-2xl font-bold text-gray-900 tabular-nums mt-1 block" id="statProducts">0</strong>
+        <span class="text-[11px] text-gray-400 mt-0.5 block"><span id="prodAllGroups">0</span> kategori barang</span>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-lg p-4">
+        <span class="text-xs font-medium text-gray-500 block">Total Stok Fisik</span>
+        <strong class="text-2xl font-bold text-gray-900 tabular-nums mt-1 block" id="statAvailable">0</strong>
+        <span class="text-[11px] text-gray-400 mt-0.5 block">Unit siap dijual / dipakai</span>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-200 transition" id="summaryCardLowStock" title="Lihat produk stok menipis atau habis">
+        <span class="text-xs font-medium text-red-600 block">Perlu Restock</span>
+        <strong class="text-2xl font-bold text-red-600 tabular-nums mt-1 block" id="prodLowStock">0</strong>
+        <span class="text-[11px] text-gray-400 mt-0.5 block">Stok menipis atau habis →</span>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-lg p-4">
+        <span class="text-xs font-medium text-gray-500 block">Produk Aktif</span>
+        <strong class="text-2xl font-bold text-emerald-600 tabular-nums mt-1 block" id="zohoActivePct">0%</strong>
+        <span class="text-[11px] text-gray-400 mt-0.5 block" id="zohoActiveCount">0 dari 0 produk</span>
+      </div>
+    </div>
+
+    <!-- BARIS 2: Pesanan & Pengiriman (Klik kartu untuk memproses) -->
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-bold text-gray-900 tracking-tight">Pesanan &amp; Pengiriman</h2>
+          <p class="text-[11px] text-gray-400">Klik kotak status di bawah untuk memproses pesanan barang keluar</p>
+        </div>
+        <button type="button" id="btnNewOrderModal" class="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-sky-600 text-white hover:bg-sky-700 transition inline-flex items-center gap-1 shadow-xs shrink-0">
+          <span>+</span> Pesanan Baru
         </button>
-        <button type="button" id="quickActionScan" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-md transition shadow-xs">
-          <svg class="w-4 h-4 text-gray-500 shrink-0" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
-          Scan Barcode
-        </button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100">
+        <div class="py-2.5 sm:py-2 sm:px-3 first:pl-0 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-sky-50/50 rounded-lg transition group" id="cardToBePacked" title="Klik untuk mengemas pesanan">
+          <div class="text-2xl font-bold text-sky-600 tracking-tight group-hover:scale-105 transition" id="statChecked">0</div>
+          <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Unit</div>
+          <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-700 mt-2">
+            <span>Siap Dikemas</span>
+          </div>
+        </div>
+
+        <div class="py-2.5 sm:py-2 sm:px-3 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-red-50/50 rounded-lg transition group" id="cardToBeShipped" title="Klik untuk mengirim paket">
+          <div class="text-2xl font-bold text-red-600 tracking-tight group-hover:scale-105 transition" id="statLow">0</div>
+          <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Paket</div>
+          <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-700 mt-2">
+            <span>Siap Dikirim</span>
+          </div>
+        </div>
+
+        <div class="py-2.5 sm:py-2 sm:px-3 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-emerald-50/50 rounded-lg transition group" id="cardInTransit" title="Klik untuk menyelesaikan pengiriman">
+          <div class="text-2xl font-bold text-emerald-600 tracking-tight group-hover:scale-105 transition" id="statSessions">0</div>
+          <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Paket</div>
+          <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-700 mt-2">
+            <span>Dalam Pengiriman</span>
+          </div>
+        </div>
+
+        <div class="py-2.5 sm:py-2 sm:px-3 last:pr-0 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-purple-50/50 rounded-lg transition group" id="cardInvoiced" title="Klik untuk melihat riwayat faktur">
+          <div class="text-2xl font-bold text-purple-600 tracking-tight group-hover:scale-105 transition" id="statToBeInvoiced">0</div>
+          <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Faktur</div>
+          <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-700 mt-2">
+            <span>Faktur Selesai</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- ROW 1: Zoho Inventory Top Section -->
-    <!-- Left: Sales Activity (4-segment KPI) | Right: Inventory Summary -->
+    <!-- BARIS 3: Produk Terlaris, Peringatan Kedaluwarsa & Aktivitas Terbaru -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-      <div class="lg:col-span-2 bg-white border border-gray-200 rounded-lg p-5">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-sm font-bold text-gray-900 tracking-tight">Aktivitas Penjualan &amp; Distribusi</h2>
-            <p class="text-[11px] text-gray-400">Alur pengemasan barang, pengiriman pesanan, dan penerbitan faktur</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnManageWorkflow" class="px-2.5 py-1 text-xs font-semibold rounded border border-gray-200 text-gray-700 bg-gray-50 hover:bg-gray-100 transition inline-flex items-center gap-1">
-              <span>📋</span> Kelola Alur
-            </button>
-            <button type="button" id="btnNewOrderModal" class="px-3 py-1 text-xs font-semibold rounded bg-sky-600 text-white hover:bg-sky-700 transition inline-flex items-center gap-1 shadow-sm">
-              <span>+</span> Pesanan Baru
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100">
-          <!-- 1. SIAP DIKEMAS -->
-          <div class="py-2.5 sm:py-2 sm:px-3 first:pl-0 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-sky-50/50 rounded-lg transition group" id="cardToBePacked" title="Klik untuk memproses kemasan pesanan">
-            <div class="text-2xl font-bold text-sky-600 tracking-tight group-hover:scale-105 transition" id="statChecked">0</div>
-            <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Unit</div>
-            <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-600 mt-2">
-              <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-sky-600 transition" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>
-              <span class="tracking-wide text-[11px]">Siap Dikemas</span>
-            </div>
-            <span class="text-[9px] text-sky-600 font-medium opacity-0 group-hover:opacity-100 transition mt-0.5">Kelola kemas →</span>
-          </div>
-
-          <!-- 2. SIAP DIKIRIM -->
-          <div class="py-2.5 sm:py-2 sm:px-3 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-red-50/50 rounded-lg transition group" id="cardToBeShipped" title="Klik untuk memproses pengiriman paket">
-            <div class="text-2xl font-bold text-red-600 tracking-tight group-hover:scale-105 transition" id="statLow">0</div>
-            <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Paket</div>
-            <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-600 mt-2">
-              <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-red-600 transition" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 14 14"/></svg>
-              <span class="tracking-wide text-[11px]">Siap Dikirim</span>
-            </div>
-            <span class="text-[9px] text-red-600 font-medium opacity-0 group-hover:opacity-100 transition mt-0.5">Kirim paket →</span>
-          </div>
-
-          <!-- 3. DALAM PENGIRIMAN -->
-          <div class="py-2.5 sm:py-2 sm:px-3 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-emerald-50/50 rounded-lg transition group" id="cardInTransit" title="Klik untuk melacak & menyelesaikan pengiriman">
-            <div class="text-2xl font-bold text-emerald-600 tracking-tight group-hover:scale-105 transition" id="statSessions">0</div>
-            <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Paket</div>
-            <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-600 mt-2">
-              <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-600 transition" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-              <span class="tracking-wide text-[11px]">Dalam Pengiriman</span>
-            </div>
-            <span class="text-[9px] text-emerald-600 font-medium opacity-0 group-hover:opacity-100 transition mt-0.5">Lacak &amp; faktur →</span>
-          </div>
-
-          <!-- 4. FAKTUR DITERBITKAN -->
-          <div class="py-2.5 sm:py-2 sm:px-3 last:pr-0 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-sky-50/50 rounded-lg transition group" id="cardInvoiced" title="Klik untuk melihat riwayat faktur diterbitkan">
-            <div class="text-2xl font-bold text-sky-600 tracking-tight group-hover:scale-105 transition" id="statToBeInvoiced">0</div>
-            <div class="text-[11px] text-gray-400 font-medium -mt-0.5">Faktur</div>
-            <div class="flex items-center gap-1 text-[11px] font-semibold text-gray-600 mt-2">
-              <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-sky-600 transition" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              <span class="tracking-wide text-[11px]">Faktur Diterbitkan</span>
-            </div>
-            <span class="text-[9px] text-sky-600 font-medium opacity-0 group-hover:opacity-100 transition mt-0.5">Lihat faktur →</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- INVENTORY SUMMARY CARD (Col span 1) -->
-      <div class="bg-white border border-gray-200 rounded-lg p-5 flex flex-col justify-between">
-        <div class="mb-3">
-          <h2 class="text-sm font-bold text-gray-900 tracking-tight">Ringkasan Stok Inventaris</h2>
-        </div>
-        <div class="space-y-3">
-          <div class="flex items-center justify-between p-2.5 bg-gray-50 border border-gray-100 rounded">
-            <span class="text-[11px] font-bold text-gray-600 uppercase tracking-wide">STOK FISIK TERSEDIA</span>
-            <span class="text-base font-bold text-gray-900 tabular-nums" id="statAvailable">0</span>
-          </div>
-          <div class="flex items-center justify-between p-2.5 bg-gray-50 border border-gray-100 rounded">
-            <span class="text-[11px] font-bold text-gray-600 uppercase tracking-wide">PESANAN MENUNGGU MASUK</span>
-            <span class="text-base font-bold text-gray-900 tabular-nums" id="statToBeReceived">0</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ROW 2: Zoho Inventory Middle Section -->
-    <!-- Left: PRODUCT DETAILS (with Donut) | Right: TOP SELLING ITEMS -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-      <!-- PRODUCT DETAILS CARD -->
-      <div class="bg-white border border-gray-200 rounded-lg p-5">
-        <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
-          <h2 class="text-xs font-bold text-gray-700">Detail Produk</h2>
-          <span class="text-xs text-gray-400 font-medium">Status &amp; Akurasi</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-          <!-- Details list -->
-          <div class="space-y-2.5 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-red-600 font-medium">Stok Menipis</span>
-              <strong class="text-red-600 font-bold tabular-nums text-sm" id="prodLowStock">0</strong>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-gray-600">Kategori Produk</span>
-              <strong class="text-gray-900 font-bold tabular-nums text-sm" id="prodAllGroups">0</strong>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-gray-600">Total Produk</span>
-              <strong class="text-gray-900 font-bold tabular-nums text-sm" id="statProducts">0</strong>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-red-600 font-medium flex items-center gap-1">
-                Belum Dikonfirmasi
-                <svg class="w-3 h-3 text-red-400" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              </span>
-              <strong class="text-red-600 font-bold tabular-nums text-sm" id="prodUnconfirmed">0</strong>
-            </div>
-          </div>
-
-          <!-- Donut Ring: Active Items -->
-          <div class="flex flex-col items-center justify-center p-2 border-t sm:border-t-0 sm:border-l border-gray-100 shrink-0">
-            <div class="text-[11px] font-semibold text-gray-500 mb-2">Item Aktif</div>
-            <div class="relative w-24 h-24 flex items-center justify-center shrink-0" id="zohoDonutWrap">
-              <svg class="w-24 h-24 -rotate-90 transform shrink-0" viewBox="0 0 96 96">
-                <circle cx="48" cy="48" r="38" fill="none" stroke="#f1f5f9" stroke-width="10" />
-                <circle id="zohoDonutArc" cx="48" cy="48" r="38" fill="none" stroke="#059669" stroke-width="10" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" class="transition-[stroke-dashoffset] duration-300" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="text-sm font-bold text-gray-900 tabular-nums" id="zohoActivePct">0%</span>
-              </div>
-            </div>
-            <div class="text-[10px] text-gray-400 font-medium mt-1 tabular-nums" id="zohoActiveCount">0 dari 0 produk</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TOP SELLING ITEMS CARD -->
-      <div class="bg-white border border-gray-200 rounded-lg p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
-          <h2 class="text-xs font-bold text-gray-700">Produk Terlaris</h2>
-          <select class="bg-gray-50 border border-gray-200 text-gray-600 text-xs rounded px-2 py-0.5 outline-none" id="topSellingRangeSelect">
-            <option>Bulan Ini</option>
-            <option>Tahun Ini</option>
-            <option>Semua Waktu</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 gap-3" id="topSellingContainer">
-          <div class="col-span-2 p-6 text-center text-xs text-gray-400 font-medium bg-gray-50 rounded">Belum ada aktivitas penjualan tercatat.</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ROW 3: Zoho Inventory Lower Section -->
-    <!-- Left: PURCHASE ORDER / SESI OPNAME | Right: SALES ORDER / MUTASI TRANSAKSI -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-      <!-- PURCHASE ORDER / SESI OPNAME (Col span 1) -->
-      <div class="bg-white border border-gray-200 rounded-lg p-5">
-        <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
-          <div>
-            <h2 class="text-xs font-bold text-gray-700">Sesi Opname Berjalan</h2>
-            <p class="text-[11px] text-gray-400">Progres pencatatan fisik stok di gudang</p>
-          </div>
-          <select class="bg-gray-50 border border-gray-200 text-gray-600 text-xs rounded px-2 py-0.5 outline-none">
-            <option>Bulan Ini</option>
-            <option>Bulan Lalu</option>
-          </select>
-        </div>
-        <div class="space-y-3" id="sessionList">
-          <!-- Dynamically populated sessions -->
-        </div>
-      </div>
-
-      <!-- SALES ORDER / MUTASI STOK (Col span 2) -->
-      <div class="lg:col-span-2 bg-white border border-gray-200 rounded-lg p-5">
-        <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
-          <div>
-            <h2 class="text-xs font-bold text-gray-700">Status Pemenuhan Pesanan (Sales Order)</h2>
-            <p class="text-[11px] text-gray-400">Ringkasan status mutasi dan transaksi inventaris</p>
-          </div>
-          <button type="button" class="text-xs font-semibold text-red-600 hover:text-red-700" data-page="products">Katalog Lengkap</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Kanal Distribusi</th>
-                <th class="text-right">Draft</th>
-                <th class="text-right">Dikonfirmasi</th>
-                <th class="text-right">Dikemas</th>
-                <th class="text-right">Dikirim</th>
-              </tr>
-            </thead>
-            <tbody id="salesOrderRows">
-              <tr><td colspan="5" class="empty-state text-center py-6 text-xs text-gray-400">Belum ada data pesanan penjualan atau kanal distribusi.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ROW 4: Operational Center: Expiring Soon, Pending Approvals, & Activity Audit Trail -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-      <!-- Left 2 Cols: Expiring Soon & Pending Approvals -->
       <div class="lg:col-span-2 space-y-4">
-        <!-- Expiring Soon Widget -->
+        <!-- Produk Terlaris -->
+        <div class="bg-white border border-gray-200 rounded-lg p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
+            <h2 class="text-xs font-bold text-gray-800">Produk Terlaris</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="topSellingContainer">
+            <div class="col-span-2 p-5 text-center text-xs text-gray-400 font-medium bg-gray-50 rounded">Belum ada aktivitas penjualan tercatat.</div>
+          </div>
+        </div>
+
+        <!-- Peringatan Kedaluwarsa -->
         <div class="bg-white border border-gray-200 rounded-lg p-4">
           <div class="flex items-center justify-between pb-2 border-b border-gray-100 mb-3">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <h3 class="text-xs font-bold text-gray-900 tracking-wide">Peringatan Kedaluwarsa</h3>
+              <h3 class="text-xs font-bold text-gray-900">Mendekati Kedaluwarsa</h3>
               <span id="expiringCountBadge" class="px-2 py-0.5 text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded">0 Produk</span>
             </div>
             <div class="flex items-center gap-1 text-xs">
@@ -748,54 +539,32 @@
           </div>
           <div id="expiringProductList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
         </div>
-
-        <!-- Pending Approvals Widget -->
-        <div class="bg-white border border-gray-200 rounded-lg p-4">
-          <div class="flex items-center justify-between pb-2 border-b border-gray-100 mb-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-              <h3 class="text-xs font-bold text-gray-900 tracking-wide">Persetujuan Tertunda</h3>
-              <span id="pendingApprovalsBadge" class="px-2 py-0.5 text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200 rounded">0 Menunggu</span>
-            </div>
-          </div>
-          <div id="pendingApprovalsList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
-        </div>
       </div>
 
-      <!-- Right 1 Col: Activity Audit Trail with Clean Categorized Tabs -->
+      <!-- Aktivitas Terbaru -->
       <div class="bg-white border border-gray-200 rounded-lg p-4 flex flex-col">
         <div class="flex items-center justify-between pb-2 border-b border-gray-100 mb-2.5">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <h3 class="text-xs font-bold text-gray-900 tracking-wide uppercase">Riwayat Aktivitas</h3>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <h3 class="text-xs font-bold text-gray-900">Aktivitas Terbaru</h3>
           </div>
-          <button class="text-[11px] font-semibold text-red-600 hover:text-red-700" data-page="reports">Semua Laporan →</button>
         </div>
 
-        <!-- Tab Pemisah Kategori: Semua | Mutasi Stok | Log Audit Keamanan -->
         <div class="grid grid-cols-3 gap-1 p-1 bg-gray-100 rounded-lg mb-3 text-[11px] font-semibold" id="activityTabFilter">
           <button type="button" class="activity-tab-btn py-1 px-1.5 rounded-md transition text-center bg-white shadow-xs text-gray-900 font-bold" data-activity-filter="all">
             Semua
           </button>
           <button type="button" class="activity-tab-btn py-1 px-1.5 rounded-md transition text-center text-gray-500 hover:text-gray-900" data-activity-filter="inventory">
-            📦 Mutasi Stok
+            Stok
           </button>
           <button type="button" class="activity-tab-btn py-1 px-1.5 rounded-md transition text-center text-gray-500 hover:text-gray-900" data-activity-filter="audit">
-            🛡️ Log Audit
+            Akun
           </button>
         </div>
 
-        <div id="activityAuditList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        <div id="activityAuditList" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
       </div>
     </div>
-
-    <!-- Hidden compatibility elements to satisfy other sub-renderers if needed -->
-    <div id="valuationDonutContainer" hidden></div>
-    <div id="storageCapacityContent" hidden></div>
-    <div id="moversList" hidden></div>
-    <div id="statOut" hidden>0</div>
-    <div id="statValue" hidden>0</div>
-    <div id="inventoryRows" hidden></div>
   </section>
 
   <!-- DATA PRODUK PAGE -->
@@ -1242,25 +1011,8 @@
         </section>
       </div>
 
-      <!-- Right Col: Live Kop Dokumen Preview & Account Info -->
+      <!-- Right Col: Live Kop Dokumen Preview -->
       <div class="flex flex-col gap-4">
-        <!-- Akun Pengguna Card -->
-        <section class="panel bg-white border border-gray-200 rounded-lg p-4">
-          <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider mb-3">Informasi Akun</h3>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="avatar" style="width:42px; height:42px; font-size:15px" id="profilePageAvatar"></div>
-            <div>
-              <strong class="block text-sm text-gray-900" id="profilePageName">—</strong>
-              <span class="text-xs text-gray-500" id="profilePageEmail">—</span>
-            </div>
-          </div>
-          <div class="text-xs text-gray-600 bg-gray-50 p-2.5 rounded border border-gray-100 flex items-center justify-between">
-            <span>Hak Akses:</span>
-            <span class="badge ok font-bold" id="profilePageRole">Administrator</span>
-          </div>
-        </section>
-
-        <!-- Live Kop Surat Preview Card -->
         <section class="panel bg-white border border-gray-200 rounded-lg p-4">
           <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider mb-2">Pratinjau Kop Surat Jalan</h3>
           <p class="text-[11px] text-gray-400 mb-3">Tampilan langsung kepala dokumen saat dicetak:</p>
@@ -1287,30 +1039,54 @@
       <div>
         <div class="eyebrow">SETTINGS</div>
         <h1>Settings Workspace</h1>
-        <p class="subtitle">Informasi aplikasi, profil akun, dan manajemen reset data.</p>
+        <p class="subtitle">Pengaturan notifikasi perangkat, status aplikasi, dan reset data.</p>
       </div>
-    </div><section class="panel settings-card"><div class="settings-brand"><span class="brand-mark"><svg viewBox="0 0 40 40" fill="none"><path d="M9 13.5 20 8l11 5.5v13L20 32l-11-5.5v-13Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m10 14 10 5 10-5M20 19v12M15 11l11 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h2>Stockly Inventory</h2><p>Sistem pencatatan stock opname dan manajemen inventaris.</p></div></div><div class="settings-info"><div><span>Versi aplikasi</span><strong>1.1.0</strong></div><div><span>Pengembang</span><strong>Muhammad Febriansyah</strong></div><div><span>Akun masuk</span><strong id="currentUserName">—</strong></div><div><span>Produk tersimpan</span><strong id="settingsCount">—</strong></div><div><span>API Status</span><strong class="api-status">● Terhubung</strong></div></div><div class="notification-settings"><div><strong>Notifikasi ke perangkat ini</strong><p id="pushStatus">Aktifkan notifikasi untuk mendapat pembaruan stok dan masukan admin.</p></div><button class="button primary" id="enableNotifications">Aktifkan Notifikasi</button><button class="button secondary" id="testNotification" hidden>Kirim Notifikasi Uji</button></div><p class="settings-note">Untuk menerima notifikasi saat aplikasi tertutup, buka situs melalui HTTPS, izinkan notifikasi, dan pasang Stockly ke layar utama HP jika menggunakan iPhone.</p><div class="settings-actions"><button class="button secondary" id="logoutButton">Keluar dari akun</button></div></section>
+    </div>
+    <section class="panel settings-card">
+      <div class="settings-brand">
+        <span class="brand-mark"><svg viewBox="0 0 40 40" fill="none"><path d="M9 13.5 20 8l11 5.5v13L20 32l-11-5.5v-13Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m10 14 10 5 10-5M20 19v12M15 11l11 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div>
+          <h2>Stockly Inventory</h2>
+          <p>Sistem pencatatan stock opname dan manajemen inventaris.</p>
+        </div>
+      </div>
+      <div class="settings-info">
+        <div><span>Versi aplikasi</span><strong>1.1.0</strong></div>
+        <div><span>Pengembang</span><strong>Muhammad Febriansyah</strong></div>
+        <div><span>Produk tersimpan</span><strong id="settingsCount">—</strong></div>
+        <div><span>API Status</span><strong class="api-status">● Terhubung</strong></div>
+      </div>
+      <div class="notification-settings">
+        <div>
+          <strong>Notifikasi ke perangkat ini</strong>
+          <p id="pushStatus">Aktifkan notifikasi untuk mendapat pembaruan stok dan masukan admin.</p>
+        </div>
+        <button class="button primary" id="enableNotifications">Aktifkan Notifikasi</button>
+        <button class="button secondary" id="testNotification" hidden>Kirim Notifikasi Uji</button>
+      </div>
+      <p class="settings-note">Untuk menerima notifikasi saat aplikasi tertutup, buka situs melalui HTTPS, izinkan notifikasi, dan pasang Stockly ke layar utama HP jika menggunakan iPhone.</p>
+    </section>
 
-  <section class="panel border-rose-200 bg-rose-50/20 mt-5">
-    <div class="panel-header">
-      <div>
-        <h2 class="text-rose-900 font-semibold flex items-center gap-2">
-          <svg class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-          Zona Bahaya: Reset Data Modular & Granular
-        </h2>
-        <p class="text-xs text-rose-700">Kosongkan log aktivitas, data produk, mutasi transaksi, atau lakukan full reset secara aman dan terisolasi.</p>
+    <section class="panel border-rose-200 bg-rose-50/20 mt-5">
+      <div class="panel-header">
+        <div>
+          <h2 class="text-rose-900 font-semibold flex items-center gap-2">
+            <svg class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            Reset Data Workspace
+          </h2>
+          <p class="text-xs text-rose-700">Kosongkan log aktivitas, data produk, mutasi transaksi, atau lakukan reset penuh secara aman.</p>
+        </div>
       </div>
-    </div>
-    <div class="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white border border-rose-100 rounded-lg">
-      <div>
-        <strong class="block text-xs font-semibold text-gray-900">Pengaturan Reset Data Workspace</strong>
-        <span class="text-xs text-gray-500">Pilih modul data tertentu yang ingin dikosongkan dengan perlindungan konfirmasi pengetikan 'RESET'.</span>
+      <div class="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white border border-rose-100 rounded-lg">
+        <div>
+          <strong class="block text-xs font-semibold text-gray-900">Hapus Data Terpilih</strong>
+          <span class="text-xs text-gray-500">Pilih data yang ingin dikosongkan dengan konfirmasi pengetikan 'RESET'.</span>
+        </div>
+        <button type="button" class="button secondary danger-button text-xs font-semibold shrink-0" id="openSettingsResetBtn">
+          Buka Menu Reset Data
+        </button>
       </div>
-      <button type="button" class="button secondary danger-button text-xs font-semibold shrink-0" id="openSettingsResetBtn">
-        Buka Menu Reset Data
-      </button>
-    </div>
-  </section>
+    </section>
   </section>
   <footer>© 2026 StocklyInventory · Dibuat &amp; Dikembangkan oleh <strong>Muhammad Febriansyah</strong></footer>
 </main>

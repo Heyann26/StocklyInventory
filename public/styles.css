@@ -255,6 +255,7 @@ svg {
 }
 .icon-button:hover { background: #f1f5f9; color: #111827; }
 .notification i {
+  display: none;
   position: absolute;
   right: 5px;
   top: 4px;
@@ -263,6 +264,9 @@ svg {
   background: var(--primary);
   border-radius: 50%;
   border: 1px solid white;
+}
+.notification.has-alerts i {
+  display: block;
 }
 .top-avatar {
   width: 32px;

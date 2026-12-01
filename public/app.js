@@ -30,12 +30,9 @@ try {
     if ($('#authScreen')) $('#authScreen').hidden = true;
     if ($('#bottomNav')) $('#bottomNav').hidden = false;
     const earlyInitials = (currentUser.name || '').split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
-    if (earlyInitials) {
-      if ($('#topPillAvatar')) $('#topPillAvatar').textContent = earlyInitials;
-      if ($('#sidebarAvatar')) $('#sidebarAvatar').textContent = earlyInitials;
-      if ($('.avatar')) $('.avatar').textContent = earlyInitials;
-      if ($('.top-avatar')) $('.top-avatar').textContent = earlyInitials;
-    }
+    if (earlyInitials && $('#topPillAvatar')) $('#topPillAvatar').textContent = earlyInitials;
+    if ($('#topPillName') && currentUser.name) $('#topPillName').textContent = currentUser.name;
+    if ($('#topPillRole')) $('#topPillRole').textContent = currentUser.role?.toLowerCase() === 'admin' ? 'Admin' : (currentUser.role || 'Staf');
   }
 } catch (e) {}
 
@@ -153,16 +150,12 @@ function renderOverview() {
   });
 
   // Calculate dynamic stats
-  const value = filteredProducts.reduce((s, p) => s + (p.stock * p.cost), 0);
-  const lowStock = filteredProducts.filter(p => p.stock <= (p.minStock ?? 10) && p.stock > 0).length;
-  const outOfStock = filteredProducts.filter(p => p.stock === 0).length;
-  const availableUnits = filteredProducts.reduce((s, p) => s + p.stock, 0);
+  const lowOrOutCount = filteredProducts.filter(p => Number(p.stock) <= Number(p.minStock ?? 10)).length;
+  const availableUnits = filteredProducts.reduce((s, p) => s + Number(p.stock || 0), 0);
   const activeSessionsCount = sessions.filter(s => s.status === 'Berlangsung').length;
-  const checkedInDateRange = filteredSessions.reduce((a, s) => a + (s.itemsChecked || 0), 0);
-
   const distinctCategories = new Set(filteredProducts.map(p => p.category)).size;
-  const unconfirmedCount = filteredProducts.filter(p => p.stock === 0 || !p.lastCounted).length;
-  
+  const urgentExpiringCount = products.filter(p => p.expiryDate && p.stock > 0 && Math.ceil((new Date(p.expiryDate).getTime() - Date.now()) / 86400000) <= 30).length;
+
   // Real activity metrics based on approvals & outbound movements
   const pendingToPack = approvals
     .filter(a => a.status === 'pending' && (!a.type || a.type === 'transfer' || a.type === 'sale'))
@@ -181,56 +174,34 @@ function renderOverview() {
     return isDateInRange(m.createdAt) && (Number(m.delta) < 0) && !m.reason?.includes('INV-');
   }).length;
 
-  // Update Zoho KPI Stat Cards with actual data (0 if none)
-  // 1. TO BE PACKED: Pending transfer units waiting to be packed
+  // Update KPI Stat Cards
   if ($('#statChecked')) $('#statChecked').textContent = pendingToPack.toLocaleString('id-ID');
-  // 2. TO BE SHIPPED: Approved packages ready to ship
   if ($('#statLow')) $('#statLow').textContent = readyToShip.toLocaleString('id-ID');
-  // 3. TO BE DELIVERED: Transfers / packages currently in delivery
   if ($('#statSessions')) $('#statSessions').textContent = inTransitShipments.toLocaleString('id-ID');
-  // 4. TO BE INVOICED: Outbound distribution / sales movements recorded
   if ($('#statToBeInvoiced')) $('#statToBeInvoiced').textContent = outboundInvoiced.toLocaleString('id-ID');
 
-  // Inventory Summary
-  // STOK FISIK TERSEDIA: Real sum of product stock
+  // Top 4 Summary Cards
   if ($('#statAvailable')) $('#statAvailable').textContent = availableUnits.toLocaleString('id-ID');
-  // PESANAN MENUNGGU MASUK: Pending incoming purchase/restock order approvals
-  const pendingIncomingCount = approvals
-    .filter(a => a.status === 'pending' && (!a.type || a.type === 'order' || a.type === 'restock'))
-    .reduce((s, a) => s + (Number(a.quantity) || 0), 0);
-  if ($('#statToBeReceived')) $('#statToBeReceived').textContent = pendingIncomingCount.toLocaleString('id-ID');
-
-  // Product Details
-  if ($('#prodLowStock')) $('#prodLowStock').textContent = lowStock.toLocaleString('id-ID');
+  if ($('#prodLowStock')) $('#prodLowStock').textContent = lowOrOutCount.toLocaleString('id-ID');
   if ($('#prodAllGroups')) $('#prodAllGroups').textContent = distinctCategories.toLocaleString('id-ID');
   if ($('#statProducts')) $('#statProducts').textContent = filteredProducts.length.toLocaleString('id-ID');
-  if ($('#prodUnconfirmed')) $('#prodUnconfirmed').textContent = unconfirmedCount.toLocaleString('id-ID');
 
-  // Active items percentage ring (products with stock > 0)
+  // Active items percentage
   const activeItemsCount = filteredProducts.filter(p => Number(p.stock) > 0).length;
   const activePct = filteredProducts.length > 0 ? Math.round((activeItemsCount / filteredProducts.length) * 100) : 0;
   if ($('#zohoActivePct')) $('#zohoActivePct').textContent = `${activePct}%`;
-  if ($('#zohoDonutArc')) {
-    const circumference = 2 * Math.PI * 38; // ~238.76
-    const offset = circumference - (activePct / 100) * circumference;
-    $('#zohoDonutArc').style.strokeDasharray = `${circumference}`;
-    $('#zohoDonutArc').style.strokeDashoffset = `${offset}`;
-  }
   if ($('#zohoActiveCount')) $('#zohoActiveCount').textContent = `${activeItemsCount} dari ${filteredProducts.length} produk`;
 
-  // Fallback hidden elements
-  if ($('#statValue')) $('#statValue').textContent = money(value);
-  if ($('#statOut')) $('#statOut').textContent = outOfStock.toLocaleString('id-ID');
+  // Notification bell dot state
+  const allLowCount = products.filter(p => Number(p.stock) <= Number(p.minStock ?? 10)).length;
+  $('#notificationButton')?.classList.toggle('has-alerts', (allLowCount + urgentExpiringCount) > 0);
 
   if ($('#navProductCount')) $('#navProductCount').textContent = products.length || 0;
   if ($('#navSessionCount')) $('#navSessionCount').textContent = activeSessionsCount;
 
   // Render Sub-widgets
   renderExpiringSoon(filteredProducts);
-  renderPendingApprovals(approvals);
   renderTopSellingItems(filteredProducts);
-  renderSalesOrdersTable(filteredProducts);
-  renderSessionList(sessions);
   renderActivityAuditTrail();
   populateLocationFilter();
 }
@@ -279,28 +250,7 @@ function renderTopSellingItems(products) {
   `).join('');
 }
 
-function renderSalesOrdersTable(products) {
-  const tbody = $('#salesOrderRows');
-  if (!tbody) return;
-
-  const salesOrders = dashboard.salesOrders || [];
-  if (!salesOrders.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="empty-state text-center py-6 text-xs text-gray-400">Belum ada data pesanan penjualan atau kanal distribusi.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = salesOrders.map(c => `
-    <tr>
-      <td class="font-medium text-gray-900 text-xs">${esc(c.name)}</td>
-      <td class="text-right text-gray-600 tabular-nums">${Number(c.draft || 0).toLocaleString('id-ID')}</td>
-      <td class="text-right text-sky-700 font-semibold tabular-nums">${Number(c.confirmed || 0).toLocaleString('id-ID')}</td>
-      <td class="text-right text-amber-700 font-semibold tabular-nums">${Number(c.packed || 0).toLocaleString('id-ID')}</td>
-      <td class="text-right text-emerald-700 font-semibold tabular-nums">${Number(c.shipped || 0).toLocaleString('id-ID')}</td>
-    </tr>
-  `).join('');
-}
-
-// Sub-widget 1: Expiring Soon (<30 or <60 days)
+// Expiring Soon (<30 or <60 days)
 function renderExpiringSoon(products) {
   const container = $('#expiringProductList');
   const badgeCount = $('#expiringCountBadge');
@@ -350,234 +300,7 @@ function renderExpiringSoon(products) {
   }).join('');
 }
 
-// Sub-widget 2: Pending Approvals
-function renderPendingApprovals(approvals = []) {
-  const container = $('#pendingApprovalsList');
-  const badgeCount = $('#pendingApprovalsBadge');
-  if (!container) return;
-
-  const pending = approvals.filter(a => a.status === 'pending');
-  if (badgeCount) badgeCount.textContent = `${pending.length} Menunggu`;
-
-  if (!pending.length) {
-    container.innerHTML = `<div class="p-6 text-center text-xs text-gray-400 font-medium bg-gray-50 rounded-lg">Tidak ada persetujuan yang tertunda saat ini.</div>`;
-    return;
-  }
-
-  container.innerHTML = pending.map(a => `
-    <div class="p-2.5 bg-gray-50 border border-gray-100 rounded-lg flex flex-col gap-2">
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 mb-0.5">
-            <span class="px-1.5 py-0.5 text-[11px] font-bold uppercase rounded ${a.type==='transfer'?'bg-blue-50 text-blue-700 border border-blue-200':'bg-purple-50 text-purple-700 border border-purple-200'}">
-              ${a.type === 'transfer' ? 'Transfer' : 'Purchase'}
-            </span>
-            <strong class="text-xs font-semibold text-gray-900 truncate">${esc(a.title)}</strong>
-          </div>
-          <div class="text-[11px] text-gray-500">
-            Pemohon: <span class="font-medium text-gray-700">${esc(a.requester)}</span> · ${esc(a.quantity)} unit (${esc(a.from)} → ${esc(a.to)})
-          </div>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" class="px-2 py-1 text-xs font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 transition" data-approval-action="approve" data-id="${esc(a.id)}">✓ Setujui</button>
-          <button type="button" class="px-2 py-1 text-xs font-semibold rounded bg-gray-200 text-gray-700 hover:bg-rose-50 hover:text-rose-700 transition" data-approval-action="reject" data-id="${esc(a.id)}">✕ Tolak</button>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-// Sub-widget 3: Top / Worst Movers
-function renderMovers(products) {
-  const container = $('#moversList');
-  if (!container) return;
-
-  // Score products based on sales/turnover frequency in movements & session variances
-  const scored = products.map(p => {
-    const moves = dashboard.movements.filter(m => m.productId === p.id);
-    const turnover = moves.reduce((sum, m) => sum + Math.abs(m.delta || 0), 0) + (p.lastCounted ? 10 : 0);
-    return { ...p, turnoverScore: turnover };
-  });
-
-  const list = activeMoversTab === 'top'
-    ? scored.sort((a, b) => b.turnoverScore - a.turnoverScore).slice(0, 5)
-    : scored.sort((a, b) => a.turnoverScore - b.turnoverScore).slice(0, 5);
-
-  container.innerHTML = list.map((p, idx) => `
-    <div class="flex items-center justify-between p-2 bg-gray-50 border border-gray-100 rounded-lg">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-5 h-5 rounded-full ${activeMoversTab==='top'?'bg-amber-100 text-amber-800':'bg-blue-100 text-blue-800'} text-[10px] font-bold flex items-center justify-center shrink-0">
-          ${idx + 1}
-        </span>
-        <div class="truncate">
-          <span class="block text-xs font-semibold text-gray-900 truncate">${esc(p.name)}</span>
-          <span class="text-[10px] text-gray-500">${esc(p.category)} · Stok: ${p.stock} ${esc(p.unit)}</span>
-        </div>
-      </div>
-      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${activeMoversTab==='top'?'bg-emerald-50 text-emerald-700':'bg-gray-100 text-gray-600'}">
-        ${activeMoversTab === 'top' ? '🔥 Cepat' : '❄️ Mengendap'}
-      </span>
-    </div>
-  `).join('') || `<div class="p-4 text-center text-xs text-gray-400">Belum ada data mutasi.</div>`;
-}
-
-// Sub-widget 4: Storage Capacity
-function renderStorageCapacity(products) {
-  const container = $('#storageCapacityContent');
-  if (!container) return;
-
-  const totalUnits = products.reduce((sum, p) => sum + p.stock, 0);
-  const maxCapacity = 200;
-  const overallPct = Math.min(100, Math.round((totalUnits / maxCapacity) * 100));
-
-  // Racks breakdown
-  const racks = [
-    { name: 'Rak A (Minuman & Cairan)', prefix: 'Rak A', max: 80, color: 'bg-brand-500' },
-    { name: 'Rak B (Sembako & Pangan)', prefix: 'Rak B', max: 50, color: 'bg-emerald-500' },
-    { name: 'Rak C (Makanan Ringan)', prefix: 'Rak C', max: 40, color: 'bg-amber-500' },
-    { name: 'Rak D (Kesehatan & Suplemen)', prefix: 'Rak D', max: 30, color: 'bg-sky-500' }
-  ];
-
-  const rackBars = racks.map(r => {
-    const current = products
-      .filter(p => (p.location || '').startsWith(r.prefix))
-      .reduce((s, p) => s + p.stock, 0);
-    const pct = Math.min(100, Math.round((current / r.max) * 100));
-    return `
-      <div>
-        <div class="flex justify-between text-xs text-gray-600 mb-1">
-          <span class="font-medium text-[11px]">${esc(r.name)}</span>
-          <span class="font-bold text-gray-900 text-[11px]">${current}/${r.max} (${pct}%)</span>
-        </div>
-        <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-          <div class="h-full ${r.color} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = `
-    <div class="p-3 bg-gray-50 border border-gray-100 rounded-lg">
-      <div class="flex justify-between items-center mb-1.5">
-        <span class="text-xs font-semibold text-gray-700">Utilisasi Gudang Utama</span>
-        <span class="text-xs font-bold text-gray-900">${overallPct}% Penuh (${totalUnits}/${maxCapacity} unit)</span>
-      </div>
-      <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-        <div class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: ${overallPct}%"></div>
-      </div>
-    </div>
-    <div class="space-y-2.5">
-      ${rackBars}
-    </div>
-  `;
-}
-
-// Sub-widget 5: Valuation Donut Chart (Flat Modern SVG)
-function renderValuationDonut(products, totalValue) {
-  const container = $('#valuationDonutContainer');
-  if (!container) return;
-
-  const categories = {};
-  products.forEach(p => {
-    categories[p.category] = (categories[p.category] || 0) + (p.stock * p.cost);
-  });
-
-  const catEntries = Object.entries(categories).filter(([, val]) => val > 0);
-  if (!catEntries.length || totalValue === 0) {
-    container.innerHTML = `<div class="p-6 text-center text-xs text-gray-400">Belum ada valuasi produk.</div>`;
-    return;
-  }
-
-  const palette = ['#6254d9', '#10b981', '#f59e0b', '#0284c7', '#ec4899', '#8b5cf6'];
-  const radius = 48;
-  const circumference = 2 * Math.PI * radius; // ~301.59
-  let accumulatedOffset = 0;
-
-  const arcs = catEntries.map(([cat, val], idx) => {
-    const fraction = val / totalValue;
-    const strokeDash = fraction * circumference;
-    const strokeOffset = -accumulatedOffset;
-    accumulatedOffset += strokeDash;
-    const color = palette[idx % palette.length];
-
-    return `<circle cx="64" cy="64" r="${radius}" fill="none" stroke="${color}" stroke-width="15" stroke-dasharray="${strokeDash} ${circumference}" stroke-dashoffset="${strokeOffset}" stroke-linecap="round" class="transition-all duration-300" />`;
-  }).join('');
-
-  const legends = catEntries.map(([cat, val], idx) => {
-    const pct = Math.round((val / totalValue) * 100);
-    const color = palette[idx % palette.length];
-    return `
-      <div class="flex items-center justify-between text-xs py-0.5">
-        <div class="flex items-center gap-1.5 truncate">
-          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
-          <span class="text-gray-600 font-medium truncate text-[11px]">${esc(cat)}</span>
-        </div>
-        <div class="text-right shrink-0 pl-2">
-          <span class="font-bold text-gray-900 text-[11px]">${pct}%</span>
-          <span class="text-[10px] text-gray-400">(${money(val)})</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  container.innerHTML = `
-    <div class="flex flex-col sm:flex-row items-center gap-4 w-full">
-      <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
-        <svg class="w-32 h-32 -rotate-90 transform" viewBox="0 0 128 128">
-          <circle cx="64" cy="64" r="${radius}" fill="none" stroke="#f1f2f6" stroke-width="15" />
-          ${arcs}
-        </svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-          <span class="text-[9px] uppercase tracking-wider text-gray-400 font-bold">Total Nilai</span>
-          <strong class="text-xs font-bold text-gray-900">${money(totalValue).split(',')[0]}</strong>
-        </div>
-      </div>
-      <div class="flex-1 w-full space-y-1">
-        ${legends}
-      </div>
-    </div>
-  `;
-}
-
-// Sub-widget 6: Inventory Table
-function renderInventoryTable(products) {
-  const table = $('#inventoryRows');
-  if (!table) return;
-  table.innerHTML = products.slice().sort((a,b)=>a.stock-b.stock).slice(0, 5).map(p => `
-    <tr>
-      <td>${productName(p)}</td>
-      <td>${esc(p.category)}</td>
-      <td class="sku">${esc(p.sku)}</td>
-      <td>${formatStock(p)}</td>
-      <td>${badge(p)}</td>
-    </tr>
-  `).join('') || '<tr><td colspan="5" class="empty-state">Belum ada produk untuk lokasi ini.</td></tr>';
-}
-
-// Sub-widget 7: Sessions List
-function renderSessionList(sessions) {
-  const sessionList = $('#sessionList');
-  if (!sessionList) return;
-  sessionList.innerHTML = sessions.filter(s => s.status === 'Berlangsung').slice(0, 3).map(s => {
-    const pct = Math.round(s.itemsChecked / Math.max(s.totalItems, 1) * 100);
-    return `
-      <div class="session-row">
-        <div><div class="session-title">${esc(s.name)}</div></div>
-        <div class="session-location">${esc(s.location)}</div>
-        <div class="session-date">${dateShort(s.date)}</div>
-        <div class="progress-cell">
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          <span class="progress-label">${pct}%</span>
-        </div>
-        <div class="session-status-cell">
-          <button class="button secondary" data-count="${esc(s.id)}">Lanjutkan</button>
-        </div>
-      </div>
-    `;
-  }).join('') || '<div class="empty-state">Tidak ada stock opname yang sedang berjalan.</div>';
-}
-
-// Sub-widget 8: Pemantauan Real-time & Activity Audit Trail
+// Pemantauan Real-time & Activity Audit Trail
 let currentActivityTab = 'all';
 
 function getActivityCategory(a) {
@@ -831,7 +554,7 @@ async function refresh() {
   render();
 }
 
-const pages = { overview: 'Dashboard', products: 'Inventory', sessions: 'Stock Opname', reports: 'Reports', profile: 'Profil', feedback: 'Feedback', admin: 'Admin', settings: 'Settings' };
+const pages = { overview: 'Dashboard', products: 'Inventory', sessions: 'Stock Opname', reports: 'Reports', profile: 'Profil Toko', feedback: 'Feedback', admin: 'Admin', settings: 'Settings' };
 
 function toggleSidebar(forceState) {
   const sidebar = $('#sidebar');
@@ -1989,12 +1712,10 @@ function updateStorePreview(user = currentUser) {
   const sName = user?.storeName || $('#settingStoreName')?.value.trim() || 'STOCKLY INVENTORY';
   const sAddr = user?.storeAddress || $('#settingStoreAddress')?.value.trim() || 'Jl. Alamat Toko / Gudang Belum Diatur';
   const sPhone = user?.storePhone || $('#settingStorePhone')?.value.trim();
-  const uName = $('#profileUserName')?.value.trim() || user?.name;
-  
+
   if ($('#previewStoreName')) $('#previewStoreName').textContent = sName;
   if ($('#previewStoreAddress')) $('#previewStoreAddress').textContent = sAddr;
   if ($('#previewStorePhone')) $('#previewStorePhone').textContent = sPhone ? `Telp / WA: ${sPhone}` : 'Telp / WA: -';
-  if (uName && $('#profilePageName')) $('#profilePageName').textContent = uName;
   if (user?.storeLogo !== undefined) {
     updateStoreLogoUI(user.storeLogo);
   }
@@ -2089,6 +1810,83 @@ $('#storeProfileForm')?.addEventListener('submit', async e => {
   }
 });
 
+function openNotificationsModal() {
+  const products = dashboard.products || [];
+  const lowItems = products.filter(p => Number(p.stock) <= Number(p.minStock ?? 10));
+  const now = Date.now();
+  const expItems = products
+    .filter(p => p.expiryDate && Number(p.stock) > 0)
+    .map(p => ({ ...p, days: Math.ceil((new Date(p.expiryDate).getTime() - now) / 86400000) }))
+    .filter(p => p.days <= 30)
+    .sort((a, b) => a.days - b.days);
+
+  const lowHtml = lowItems.length
+    ? lowItems.map(p => `
+        <div class="flex items-center justify-between p-2.5 bg-rose-50/60 border border-rose-100 rounded-lg">
+          <div class="min-w-0 pr-2">
+            <strong class="block text-xs text-gray-900 truncate">${esc(p.name)}</strong>
+            <span class="text-[11px] text-rose-700 font-medium">Sisa ${Number(p.stock).toLocaleString('id-ID')} ${esc(p.unit)} (Min: ${p.minStock ?? 10})</span>
+          </div>
+          <button type="button" class="px-2.5 py-1 text-xs font-semibold rounded bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 shrink-0" data-notif-stock="${Number(p.stock) === 0 ? 'Habis' : 'Menipis'}">
+            Cek Stok
+          </button>
+        </div>
+      `).join('')
+    : '<div class="p-3 text-xs text-gray-400 bg-gray-50 rounded-lg text-center">Semua stok produk aman.</div>';
+
+  const expHtml = expItems.length
+    ? expItems.map(p => `
+        <div class="flex items-center justify-between p-2.5 bg-amber-50/60 border border-amber-100 rounded-lg">
+          <div class="min-w-0 pr-2">
+            <strong class="block text-xs text-gray-900 truncate">${esc(p.name)}</strong>
+            <span class="text-[11px] text-amber-800 font-medium">${p.days <= 0 ? 'Kedaluwarsa hari ini' : `${p.days} hari lagi`} · Exp ${dateShort(p.expiryDate)}</span>
+          </div>
+          <span class="text-[11px] font-bold text-amber-800 shrink-0">${p.stock} ${esc(p.unit)}</span>
+        </div>
+      `).join('')
+    : '';
+
+  modalFrame(
+    'Peringatan Stok &amp; Notifikasi',
+    'Pantau produk yang stoknya menipis/habis atau mendekati kedaluwarsa.',
+    `
+      <div class="space-y-4">
+        <div>
+          <h3 class="text-xs font-bold text-gray-700 mb-2">Stok Menipis / Habis (${lowItems.length})</h3>
+          <div class="space-y-2 max-h-48 overflow-y-auto">${lowHtml}</div>
+        </div>
+        ${expItems.length ? `
+          <div>
+            <h3 class="text-xs font-bold text-gray-700 mb-2">Kedaluwarsa Mendesak &lt; 30 Hari (${expItems.length})</h3>
+            <div class="space-y-2 max-h-40 overflow-y-auto">${expHtml}</div>
+          </div>
+        ` : ''}
+        <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+          <button type="button" class="text-xs text-gray-600 hover:text-gray-900 font-medium" id="notifGoSettings">
+            Atur Notifikasi Perangkat →
+          </button>
+          <button type="button" class="button secondary text-xs py-1 px-3" data-close>Tutup</button>
+        </div>
+      </div>
+    `
+  );
+  const foot = $('.modal-foot');
+  if (foot) foot.style.display = 'none';
+  $$('[data-close]', $('#modal')).forEach(b => b.addEventListener('click', closeModal));
+  $$('[data-notif-stock]', $('#modal')).forEach(b => {
+    b.addEventListener('click', () => {
+      if ($('#stockFilter')) $('#stockFilter').value = b.dataset.notifStock;
+      renderProducts();
+      closeModal();
+      go('products');
+    });
+  });
+  $('#notifGoSettings')?.addEventListener('click', () => {
+    closeModal();
+    go('settings');
+  });
+}
+
 $('#addProductBtn')?.addEventListener('click', () => openProductForm());
 $('#importBtn')?.addEventListener('click', openImportCsvModal);
 $('#productSearch')?.addEventListener('input', renderProducts);
@@ -2097,7 +1895,19 @@ $('#stockFilter')?.addEventListener('change', renderProducts);
 $('#sessionFilter')?.addEventListener('change', renderSessions);
 $('#exportBtn')?.addEventListener('click', exportProducts);
 $('#reportExport')?.addEventListener('click', exportReport);
-$('#notificationButton')?.addEventListener('click', () => go('settings'));
+$('#notificationButton')?.addEventListener('click', openNotificationsModal);
+
+$('#summaryCardProducts')?.addEventListener('click', () => {
+  if ($('#stockFilter')) $('#stockFilter').value = '';
+  renderProducts();
+  go('products');
+});
+
+$('#summaryCardLowStock')?.addEventListener('click', () => {
+  if ($('#stockFilter')) $('#stockFilter').value = 'Menipis';
+  renderProducts();
+  go('products');
+});
 
 // Activity Category Tab Filter Listener
 $('#activityTabFilter')?.addEventListener('click', e => {
@@ -2107,52 +1917,20 @@ $('#activityTabFilter')?.addEventListener('click', e => {
   renderActivityAuditTrail();
 });
 
-// Quick Actions Event Listeners
+// Quick Action & Settings Reset
 $('#quickActionScan')?.addEventListener('click', openBarcodeScannerModal);
-$('#quickActionOpname')?.addEventListener('click', openSessionForm);
-$('#quickActionReport')?.addEventListener('click', () => go('reports'));
-$('#quickActionAddProduct')?.addEventListener('click', () => openProductForm());
-$('#quickActionReset')?.addEventListener('click', openResetDataModal);
 $('#openSettingsResetBtn')?.addEventListener('click', openResetDataModal);
 
-// Controls: Date Presets & Picker
+// Controls: Date Presets
 $$('#datePresetGroup button').forEach(btn => {
   btn.addEventListener('click', () => {
     $$('#datePresetGroup button').forEach(b => {
-      b.className = 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition';
+      b.className = 'px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition';
     });
-    btn.className = 'px-2.5 py-1 rounded-md bg-white text-gray-900 shadow-sm font-semibold transition';
+    btn.className = 'px-2.5 py-1.5 text-center rounded bg-white text-gray-900 shadow-sm font-semibold transition';
     activeDateRange = btn.dataset.range;
     renderOverview();
   });
-});
-
-$('#dateFilterStart')?.addEventListener('change', e => {
-  customDateStart = e.target.value;
-  activeDateRange = 'custom';
-  $$('#datePresetGroup button').forEach(b => b.className = 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition');
-  renderOverview();
-});
-
-$('#dateFilterEnd')?.addEventListener('change', e => {
-  customDateEnd = e.target.value;
-  activeDateRange = 'custom';
-  $$('#datePresetGroup button').forEach(b => b.className = 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition');
-  renderOverview();
-});
-
-$('#btnDateResetToday')?.addEventListener('click', () => {
-  activeDateRange = 'today';
-  customDateStart = '';
-  customDateEnd = '';
-  if ($('#dateFilterStart')) $('#dateFilterStart').value = '';
-  if ($('#dateFilterEnd')) $('#dateFilterEnd').value = '';
-  $$('#datePresetGroup button').forEach(b => {
-    b.className = b.dataset.range === 'today'
-      ? 'px-2.5 py-1 rounded-md bg-white text-gray-900 shadow-sm font-semibold transition'
-      : 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition';
-  });
-  renderOverview();
 });
 
 // Controls: Location Switcher
@@ -2499,7 +2277,6 @@ window.openDistributionWorkflowModal = openDistributionWorkflowModal;
 
 // Event listeners for Sales & Distribution activity controls
 $('#btnNewOrderModal')?.addEventListener('click', () => openCreateOrderModal());
-$('#btnManageWorkflow')?.addEventListener('click', () => openDistributionWorkflowModal('all'));
 $('#cardToBePacked')?.addEventListener('click', () => openDistributionWorkflowModal('pending'));
 $('#cardToBeShipped')?.addEventListener('click', () => openDistributionWorkflowModal('approved'));
 $('#cardInTransit')?.addEventListener('click', () => openDistributionWorkflowModal('in_transit'));
@@ -2782,23 +2559,31 @@ function openAccountSwitcherModal() {
       </div>
 
       <!-- Footer Actions -->
-      <div class="flex items-center justify-between pt-1">
-        <button type="button" class="text-xs text-gray-500 hover:text-gray-800 font-medium" onclick="closeModal()">
-          Tutup
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+        <button type="button" id="btnModalGoProfile" class="text-xs text-gray-700 hover:text-gray-900 font-semibold">
+          Profil Toko →
         </button>
-        <button type="button" class="text-xs text-red-600 hover:text-red-700 font-semibold" onclick="closeModal(); logoutStockly();">
-          Keluar dari Akun Ini
+        <button type="button" id="btnModalLogout" class="text-xs text-red-600 hover:text-red-700 font-semibold">
+          Keluar dari Akun
         </button>
       </div>
     </div>
   `;
 
-  modalFrame('Beralih / Tambah Akun', '', bodyHtml);
+  modalFrame('Kelola Akun', '', bodyHtml);
   const foot = $('.modal-foot');
   if (foot) foot.style.display = 'none';
 
   $('#btnModalAddNewAccount')?.addEventListener('click', () => {
     openAddNewAccountFormModal();
+  });
+  $('#btnModalGoProfile')?.addEventListener('click', () => {
+    closeModal();
+    go('profile');
+  });
+  $('#btnModalLogout')?.addEventListener('click', () => {
+    closeModal();
+    logout();
   });
 }
 
@@ -2884,28 +2669,15 @@ async function enterApp(user, shouldRefresh = true) {
   document.body.classList.remove('auth-required');
   if ($('#authScreen')) $('#authScreen').hidden = true;
   if ($('#bottomNav')) $('#bottomNav').hidden = false;
-  if ($('#currentUserName')) $('#currentUserName').textContent = `${user.name} · ${isAdmin ? 'Admin' : 'Pengguna'}`;
-  if ($('#welcomeGreeting')?.firstChild) $('#welcomeGreeting').firstChild.textContent = `Selamat datang, ${user.name}! `;
-  if ($('.profile strong')) $('.profile strong').textContent = user.name;
-  if ($('.profile small')) $('.profile small').textContent = isAdmin ? 'Administrator' : (user.role || 'Pengguna');
   const initials = (user.name || 'A').split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
-  if ($('.avatar')) $('.avatar').textContent = initials;
-  if ($('.top-avatar')) $('.top-avatar').textContent = initials;
   if ($('#topPillAvatar')) $('#topPillAvatar').textContent = initials;
   if ($('#topPillName')) $('#topPillName').textContent = user.name || 'Akun';
   if ($('#topPillRole')) $('#topPillRole').textContent = isAdmin ? 'Admin' : (user.role || 'Staf');
-  if ($('#sidebarUserName')) $('#sidebarUserName').textContent = user.name || 'Pengguna';
-  if ($('#sidebarUserRole')) $('#sidebarUserRole').textContent = isAdmin ? 'Administrator' : (user.role || 'Pengguna');
-  if ($('#sidebarAvatar')) $('#sidebarAvatar').textContent = initials;
   if ($('#settingStoreName')) $('#settingStoreName').value = user.storeName || '';
   if ($('#settingStorePhone')) $('#settingStorePhone').value = user.storePhone || '';
   if ($('#settingStoreAddress')) $('#settingStoreAddress').value = user.storeAddress || '';
   if ($('#settingStoreFooter')) $('#settingStoreFooter').value = user.storeFooter || '';
   if ($('#profileUserName')) $('#profileUserName').value = user.name || '';
-  if ($('#profilePageName')) $('#profilePageName').textContent = user.name || 'Pengguna';
-  if ($('#profilePageEmail')) $('#profilePageEmail').textContent = user.email || '—';
-  if ($('#profilePageRole')) $('#profilePageRole').textContent = isAdmin ? 'Administrator' : (user.role || 'Pengguna');
-  if ($('#profilePageAvatar')) $('#profilePageAvatar').textContent = initials;
   updateStorePreview(user);
   if (user.storeLogo) updateStoreLogoUI(user.storeLogo);
   saveAccountToStorage(user);
@@ -3142,11 +2914,6 @@ $('#adminSetupForm').addEventListener('submit', async e => {
 async function logout(event) {
   event?.preventDefault();
   event?.stopPropagation();
-  const buttons = [$('#logoutButton'), $('#sidebarLogout')].filter(Boolean);
-  buttons.forEach(button => {
-    button.disabled = true;
-    button.setAttribute('aria-busy', 'true');
-  });
   try {
     await api('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
     localStorage.removeItem('stokly_token');
@@ -3169,16 +2936,9 @@ async function logout(event) {
     if ($('#bottomNav')) $('#bottomNav').hidden = true;
     history.pushState(null, '', '/');
     toast(`Keluar: ${error.message}`);
-  } finally {
-    buttons.forEach(button => {
-      button.disabled = false;
-      button.removeAttribute('aria-busy');
-    });
   }
 }
 window.logoutStockly = logout;
-$('#logoutButton')?.addEventListener('click', logout);
-$('#sidebarLogout')?.addEventListener('click', logout);
 
 async function loadMyFeedback() {
   try {
@@ -3427,12 +3187,8 @@ window.addEventListener('unhandledrejection', e => {
   }
 });
 
-// Account Switcher triggers
+// Account Switcher trigger (single unified entry point in topbar)
 $('#btnOpenAccountSwitcher')?.addEventListener('click', openAccountSwitcherModal);
-$('#sidebarProfileWrap')?.addEventListener('click', e => {
-  if (e.target.closest('#sidebarLogout')) return;
-  openAccountSwitcherModal();
-});
 
 $('#globalSearchInput')?.addEventListener('input', e => {
   const query = e.target.value.toLowerCase().trim();
