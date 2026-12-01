@@ -156,30 +156,6 @@ function renderOverview() {
   const distinctCategories = new Set(filteredProducts.map(p => p.category)).size;
   const urgentExpiringCount = products.filter(p => p.expiryDate && p.stock > 0 && Math.ceil((new Date(p.expiryDate).getTime() - Date.now()) / 86400000) <= 30).length;
 
-  // Real activity metrics based on approvals & outbound movements
-  const pendingToPack = approvals
-    .filter(a => a.status === 'pending' && (!a.type || a.type === 'transfer' || a.type === 'sale'))
-    .reduce((s, a) => s + (Number(a.quantity) || 0), 0);
-
-  const readyToShip = approvals
-    .filter(a => a.status === 'approved' && (!a.type || a.type === 'transfer' || a.type === 'sale'))
-    .length;
-
-  const inTransitShipments = approvals
-    .filter(a => (a.status === 'in_transit' || a.status === 'shipping') && (!a.type || a.type === 'transfer' || a.type === 'sale'))
-    .length;
-
-  const invoicedApprovals = approvals.filter(a => a.status === 'invoiced').length;
-  const outboundInvoiced = invoicedApprovals + (dashboard.movements || []).filter(m => {
-    return isDateInRange(m.createdAt) && (Number(m.delta) < 0) && !m.reason?.includes('INV-');
-  }).length;
-
-  // Update KPI Stat Cards
-  if ($('#statChecked')) $('#statChecked').textContent = pendingToPack.toLocaleString('id-ID');
-  if ($('#statLow')) $('#statLow').textContent = readyToShip.toLocaleString('id-ID');
-  if ($('#statSessions')) $('#statSessions').textContent = inTransitShipments.toLocaleString('id-ID');
-  if ($('#statToBeInvoiced')) $('#statToBeInvoiced').textContent = outboundInvoiced.toLocaleString('id-ID');
-
   // Top 4 Summary Cards
   if ($('#statAvailable')) $('#statAvailable').textContent = availableUnits.toLocaleString('id-ID');
   if ($('#prodLowStock')) $('#prodLowStock').textContent = lowOrOutCount.toLocaleString('id-ID');
@@ -190,7 +166,7 @@ function renderOverview() {
   const activeItemsCount = filteredProducts.filter(p => Number(p.stock) > 0).length;
   const activePct = filteredProducts.length > 0 ? Math.round((activeItemsCount / filteredProducts.length) * 100) : 0;
   if ($('#zohoActivePct')) $('#zohoActivePct').textContent = `${activePct}%`;
-  if ($('#zohoActiveCount')) $('#zohoActiveCount').textContent = `${activeItemsCount} dari ${filteredProducts.length} produk`;
+  if ($('#zohoActiveCount')) $('#zohoActiveCount').textContent = `${activeItemsCount} dari ${filteredProducts.length} barang`;
 
   // Notification bell dot state
   const allLowCount = products.filter(p => Number(p.stock) <= Number(p.minStock ?? 10)).length;
@@ -438,17 +414,18 @@ function renderProducts() {
       <td class="text-center">${badge(p)}</td>
       <td class="text-right">
         <div class="row-actions">
-          <button class="table-action" data-barcode="${esc(p.id)}" title="Cetak Label Barcode & QR">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <button class="table-action stock-action" data-adjust="${esc(p.id)}" title="Tambah atau kurangi stok">
+            <span>± Stok</span>
           </button>
-          <button class="table-action" data-adjust="${esc(p.id)}" title="Sesuaikan Stok (Masuk/Keluar)">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <button class="table-action" data-barcode="${esc(p.id)}" title="Cetak label barcode / QR">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+            <span>Barcode</span>
           </button>
-          <button class="table-action" data-edit="${esc(p.id)}" title="Edit Data Produk">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <button class="table-action" data-edit="${esc(p.id)}" title="Ubah data barang">
+            <span>Edit</span>
           </button>
-          <button class="table-action danger-action" data-delete="${esc(p.id)}" title="Hapus Produk">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <button class="table-action danger-action" data-delete="${esc(p.id)}" title="Hapus barang">
+            <span>Hapus</span>
           </button>
         </div>
       </td>
@@ -554,7 +531,7 @@ async function refresh() {
   render();
 }
 
-const pages = { overview: 'Dashboard', products: 'Inventory', sessions: 'Stock Opname', reports: 'Reports', profile: 'Profil Toko', feedback: 'Feedback', admin: 'Admin', settings: 'Settings' };
+const pages = { overview: 'Beranda', products: 'Data Barang', sessions: 'Stock Opname', reports: 'Laporan', profile: 'Profil Toko', feedback: 'Kritik & Saran', admin: 'Admin', settings: 'Pengaturan' };
 
 function toggleSidebar(forceState) {
   const sidebar = $('#sidebar');
@@ -590,7 +567,6 @@ function go(page, isInitial = false) {
   }
   if (page === 'admin') loadAdmin();
   if (page === 'feedback') loadMyFeedback();
-  if (page === 'settings') refreshPushState();
 }
 
 window.addEventListener('popstate', () => {
@@ -674,21 +650,21 @@ function openBarcodeScannerModal() {
           <div id="viewfinderScanline" class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500 animate-pulse shadow-md shadow-rose-500 z-10 pointer-events-none"></div>
           <div id="viewfinderPlaceholder" class="relative z-10 flex flex-col items-center justify-center">
             <svg class="w-12 h-12 text-gray-500 mb-2 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
-            <span class="text-xs font-semibold text-gray-300">Viewfinder Pemindai Siap</span>
-            <span class="text-[10px] text-gray-400">Pindai barcode kemasan atau ketik SKU</span>
+            <span class="text-xs font-semibold text-gray-300">Pemindai Siap</span>
+            <span class="text-[10px] text-gray-400">Pindai barcode kemasan atau ketik kode barang</span>
           </div>
           <button type="button" id="btnToggleCamera" class="relative z-20 mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-[11px] font-semibold rounded-lg transition">
             📷 Aktifkan Kamera
           </button>
         </div>
         <div class="flex gap-2">
-          <input type="text" id="barcodeScanInput" placeholder="Scan / ketik kode barcode atau SKU..." class="flex-1 h-10 px-3 border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500">
+          <input type="text" id="barcodeScanInput" placeholder="Scan / ketik kode barcode atau nama barang..." class="flex-1 h-10 px-3 border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500">
           <button type="button" id="btnLookupSku" class="button primary px-4 text-xs font-semibold">Cari</button>
         </div>
         <div id="barcodeScanResult" class="p-3 bg-gray-50 border border-gray-200 rounded-lg hidden"></div>
         ${dashboard.products.length ? `
           <div class="text-[10px] text-gray-500">
-            SKU Cepat: ${dashboard.products.slice(0, 4).map(p=>`<button type="button" class="text-brand-600 underline font-semibold mr-1.5" data-quick-sku="${esc(p.sku)}">${esc(p.sku)}</button>`).join('')}
+            Contoh kode: ${dashboard.products.slice(0, 4).map(p=>`<button type="button" class="text-brand-600 underline font-semibold mr-1.5" data-quick-sku="${esc(p.sku)}">${esc(p.sku)}</button>`).join('')}
           </div>
         ` : ''}
       </div>
@@ -778,14 +754,14 @@ function openProductForm(product = null, prefillSku = '') {
   const categorySuggestions = [...new Set(['Minuman', 'Makanan', 'Sembako', 'Kesehatan', 'Gelas', 'Peralatan', 'Alat Kebersihan', 'Kemasan', 'Elektronik', 'Lainnya', ...dashboard.products.map(item => item.category), p.category].filter(Boolean))];
 
   modalFrame(
-    product ? 'Edit Produk' : 'Tambah Produk',
-    product ? 'Perbarui informasi dan batas minimum stok.' : 'Scan barcode kemasan atau ketik kode SKU untuk mendaftarkan barang.',
+    product ? 'Edit Barang' : 'Tambah Barang',
+    product ? 'Perbarui informasi dan batas minimum stok.' : 'Scan barcode kemasan atau ketik kode barang.',
     `
       <form id="productForm" class="form-grid">
         <div class="form-field full">
-          <label>SKU / Kode Barcode *</label>
+          <label>Kode Barang / Barcode *</label>
           <div class="flex gap-2">
-            <input id="productSkuInput" name="sku" value="${esc(p.sku)}" required placeholder="Scan atau ketik kode barcode / SKU" class="flex-1">
+            <input id="productSkuInput" name="sku" value="${esc(p.sku)}" required placeholder="Scan atau ketik kode barcode / kode barang" class="flex-1">
             <button type="button" id="btnScanSkuInline" class="button secondary px-3 text-xs font-semibold shrink-0" title="Scan barcode produk pakai kamera">📷 Scan</button>
           </div>
           <div id="inlineSkuScannerWrap" class="hidden mt-2 relative bg-gray-900 rounded-lg overflow-hidden h-36 flex items-center justify-center">
@@ -1358,192 +1334,6 @@ function openBarcodeLabelModal(product) {
   $('#modalSubmit')?.addEventListener('click', closeModal);
 }
 
-// Features 1 & 5: Modal Cetak Surat Jalan & Resi Pengiriman (A4 & Thermal 58mm/80mm)
-function openPrintReceiptModal(item) {
-  if (!item) return;
-  const storeName = currentUser?.storeName || 'STOCKLY INVENTORY';
-  const storePhone = currentUser?.storePhone || '';
-  const storeAddress = currentUser?.storeAddress || '';
-  const storeFooter = currentUser?.storeFooter || 'Barang telah diterima dalam keadaan baik dan lengkap.';
-  const storeLogo = currentUser?.storeLogo || '';
-  const docDate = new Date(item.createdAt || Date.now()).toLocaleDateString('id-ID', {
-    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
-  });
-  const tracking = item.trackingNo || `RESI-${Date.now().toString().slice(-6)}`;
-  const invoice = item.invoiceNo || (item.notes ? item.notes : `SJ-${item.id}`);
-  const courier = item.courier || 'Kurir Internal';
-  const recipient = item.to || item.customer || 'Pelanggan';
-  const sender = item.from || 'Gudang Utama';
-
-  modalFrame(
-    'Cetak Dokumen Pengiriman & Resi',
-    'Pilih format Surat Jalan Resmi (A4) atau Struk Thermal Kompak (58mm/80mm).',
-    `
-      <div class="flex flex-col gap-3">
-        <div class="print-toolbar">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-gray-700">Format:</span>
-            <div class="flex bg-gray-200 p-0.5 rounded text-xs" id="printFormatToggle">
-              <button type="button" class="px-2.5 py-1 rounded bg-white text-gray-900 font-semibold shadow-xs" data-mode="a4">📄 Surat Jalan (A4)</button>
-              <button type="button" class="px-2.5 py-1 rounded text-gray-600 hover:text-gray-900 font-medium" data-mode="thermal58">🧾 Thermal 58mm</button>
-              <button type="button" class="px-2.5 py-1 rounded text-gray-600 hover:text-gray-900 font-medium" data-mode="thermal80">🧾 Thermal 80mm</button>
-            </div>
-          </div>
-          <button type="button" id="btnExecutePrint" class="button primary px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
-            🖨 Cetak Sekarang
-          </button>
-        </div>
-
-        <div class="print-preview-container">
-          <!-- A4 SURAT JALAN -->
-          <div id="printA4View" class="surat-jalan-sheet">
-            <div class="sj-header">
-              <div class="sj-brand" style="display:flex; align-items:flex-start; gap:12px">
-                ${storeLogo ? `<img src="${storeLogo}" alt="Logo" style="height:44px; max-width:120px; object-fit:contain; border-radius:4px; margin-top:2px" />` : ''}
-                <div>
-                  <h2>${esc(storeName)}</h2>
-                  ${storeAddress ? `<p>${esc(storeAddress)}</p>` : ''}
-                  ${storePhone ? `<p>Telp / WA: ${esc(storePhone)}</p>` : ''}
-                </div>
-              </div>
-              <div class="sj-doc-badge">
-                <h1>SURAT JALAN</h1>
-                <div class="badge-meta">No. Resi: <strong>${esc(tracking)}</strong></div>
-                <div class="badge-meta">Tanggal: ${docDate}</div>
-              </div>
-            </div>
-
-            <div class="sj-info-grid">
-              <table>
-                <tr><td class="lbl">Tujuan</td><td>: <strong>${esc(recipient)}</strong></td></tr>
-                <tr><td class="lbl">Asal Barang</td><td>: ${esc(sender)}</td></tr>
-                <tr><td class="lbl">Referensi/PO</td><td>: ${esc(invoice)}</td></tr>
-              </table>
-              <table>
-                <tr><td class="lbl">Ekspedisi</td><td>: <strong>${esc(courier)}</strong></td></tr>
-                <tr><td class="lbl">Petugas</td><td>: ${esc(item.requester || currentUser?.name || 'Admin')}</td></tr>
-                <tr><td class="lbl">Status</td><td>: ${esc(item.status === 'invoiced' ? 'Faktur Diterbitkan (Lunas)' : 'Dalam Pengiriman')}</td></tr>
-              </table>
-            </div>
-
-            <table class="sj-table">
-              <thead>
-                <tr>
-                  <th style="width:30px">No</th>
-                  <th>Kode / SKU</th>
-                  <th>Nama Barang / Produk</th>
-                  <th style="text-align:right">Jumlah</th>
-                  <th>Satuan</th>
-                  <th>Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>1</td>
-                  <td><strong class="sku">${esc(item.sku || '-')}</strong></td>
-                  <td><strong>${esc(item.productName || item.title || '-')}</strong></td>
-                  <td style="text-align:right; font-weight:bold">${Number(item.quantity)}</td>
-                  <td>${esc(item.unit || 'unit')}</td>
-                  <td>${esc(item.notes || 'Pengiriman barang inventaris')}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div class="sj-signatures">
-              <div class="sj-sig-box">
-                <span>Pengirim / Gudang</span>
-                <div class="line">${esc(item.requester || currentUser?.name || 'Petugas Gudang')}</div>
-              </div>
-              <div class="sj-sig-box">
-                <span>Ekspedisi / Kurir</span>
-                <div class="line">${esc(courier)}</div>
-              </div>
-              <div class="sj-sig-box">
-                <span>Penerima Barang</span>
-                <div class="line">(....................................)</div>
-              </div>
-            </div>
-
-            <div class="sj-footer-note">
-              ${esc(storeFooter)}
-            </div>
-          </div>
-
-          <!-- THERMAL 58mm / 80mm VIEW -->
-          <div id="printThermalView" class="thermal-sheet width-58 hidden">
-            <div class="thermal-center">
-              ${storeLogo ? `<img src="${storeLogo}" alt="Logo" style="height:32px; max-width:80px; object-fit:contain; margin:0 auto 4px auto; display:block" />` : ''}
-              <h3>${esc(storeName)}</h3>
-              ${storeAddress ? `<p style="font-size:10px">${esc(storeAddress)}</p>` : ''}
-              ${storePhone ? `<p style="font-size:10px">WA: ${esc(storePhone)}</p>` : ''}
-              <div class="thermal-divider"></div>
-              <strong style="text-transform:uppercase">BUKTI PENGIRIMAN / RESI</strong>
-            </div>
-            <div class="thermal-divider"></div>
-            <div class="thermal-row"><span>No. Resi:</span><strong>${esc(tracking)}</strong></div>
-            <div class="thermal-row"><span>Tanggal:</span><span>${docDate.slice(0, 16)}</span></div>
-            <div class="thermal-row"><span>Kurir:</span><span>${esc(courier)}</span></div>
-            <div class="thermal-row"><span>Tujuan:</span><strong>${esc(recipient)}</strong></div>
-            <div class="thermal-row"><span>Asal:</span><span>${esc(sender)}</span></div>
-            <div class="thermal-divider"></div>
-            <div class="thermal-row bold"><span>PRODUK</span><span>QTY</span></div>
-            <div class="thermal-divider"></div>
-            <div class="thermal-row">
-              <span>${esc(item.productName || item.sku)}</span>
-              <strong>${item.quantity} ${esc(item.unit || 'pcs')}</strong>
-            </div>
-            <div style="font-size:10px; color:#555">[SKU: ${esc(item.sku || '-')}]</div>
-            <div class="thermal-divider"></div>
-            <div class="thermal-row bold">
-              <span>TOTAL UNIT</span>
-              <span>${item.quantity} ${esc(item.unit || 'pcs')}</span>
-            </div>
-            <div class="thermal-divider"></div>
-            <div class="thermal-center" style="margin-top:12px">
-              <p style="font-size:10px">Tanda Terima:</p>
-              <br><br>
-              <p>(...............................)</p>
-              <p style="font-size:9px; margin-top:6px">${esc(storeFooter)}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    `,
-    'Tutup'
-  );
-
-  const a4View = $('#printA4View');
-  const thermalView = $('#printThermalView');
-  const toggleButtons = $$('#printFormatToggle button');
-
-  toggleButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      toggleButtons.forEach(b => {
-        b.className = 'px-2.5 py-1 rounded text-gray-600 hover:text-gray-900 font-medium';
-      });
-      btn.className = 'px-2.5 py-1 rounded bg-white text-gray-900 font-semibold shadow-xs';
-      const mode = btn.dataset.mode;
-      if (mode === 'a4') {
-        a4View.classList.remove('hidden');
-        thermalView.classList.add('hidden');
-      } else if (mode === 'thermal58') {
-        a4View.classList.add('hidden');
-        thermalView.classList.remove('hidden');
-        thermalView.className = 'thermal-sheet width-58';
-      } else if (mode === 'thermal80') {
-        a4View.classList.add('hidden');
-        thermalView.classList.remove('hidden');
-        thermalView.className = 'thermal-sheet width-80';
-      }
-    });
-  });
-
-  $('#btnExecutePrint')?.addEventListener('click', () => {
-    window.print();
-  });
-  $('#modalSubmit')?.addEventListener('click', closeModal);
-}
-
 // Feature 3: Modal Import Massal CSV
 function openImportCsvModal() {
   modalFrame(
@@ -1871,8 +1661,7 @@ $('#storeProfileForm')?.addEventListener('submit', async e => {
         localStorage.setItem('stokly_token', res.token);
       }
       localStorage.setItem('stokly_user', JSON.stringify(currentUser));
-      saveAccountToStorage(currentUser);
-      applyUser(currentUser, false);
+      await enterApp(currentUser, false);
       updateStorePreview(currentUser);
       updateStoreLogoUI(currentUser.storeLogo);
     }
@@ -1935,10 +1724,7 @@ function openNotificationsModal() {
             <div class="space-y-2 max-h-40 overflow-y-auto">${expHtml}</div>
           </div>
         ` : ''}
-        <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
-          <button type="button" class="text-xs text-gray-600 hover:text-gray-900 font-medium" id="notifGoSettings">
-            Atur Notifikasi Perangkat →
-          </button>
+        <div class="pt-2 border-t border-gray-100 flex items-center justify-end">
           <button type="button" class="button secondary text-xs py-1 px-3" data-close>Tutup</button>
         </div>
       </div>
@@ -1954,10 +1740,6 @@ function openNotificationsModal() {
       closeModal();
       go('products');
     });
-  });
-  $('#notifGoSettings')?.addEventListener('click', () => {
-    closeModal();
-    go('settings');
   });
 }
 
@@ -2032,332 +1814,6 @@ $('#expFilterUrgent')?.addEventListener('click', () => {
 // FITUR AKTIVITAS PENJUALAN & DISTRIBUSI (Sales & Distribution Workflow)
 // =========================================================================
 
-function openCreateOrderModal() {
-  const products = (dashboard.products || []).filter(p => Number(p.stock) > 0);
-  if (!products.length) {
-    toast('Tidak ada produk dengan stok tersedia saat ini. Silakan tambah stok terlebih dahulu.');
-    return;
-  }
-
-  const initialProd = products[0];
-
-  modalFrame(
-    'Buat Pesanan Penjualan & Distribusi',
-    'Catat pesanan barang keluar untuk pelanggan, toko cabang, atau marketplace.',
-    `
-      <form id="orderWorkflowForm" class="form-grid" onsubmit="return false;">
-        <div class="form-field full">
-          <label>Pilih Produk Berstok *</label>
-          <select name="productId" required id="orderProductSelect">
-            ${products.map(p => `
-              <option value="${esc(p.id)}" data-unit="${esc(p.unit)}" data-stock="${p.stock}" data-sku="${esc(p.sku)}" data-location="${esc(p.location || 'Gudang Utama')}">
-                ${esc(p.name)} (${esc(p.sku)}) — Stok: ${p.stock} ${esc(p.unit)}
-              </option>
-            `).join('')}
-          </select>
-        </div>
-        <div class="form-field">
-          <label>Jumlah Unit Keluar *</label>
-          <input name="quantity" type="number" min="1" max="${initialProd.stock}" step="1" value="1" required id="orderQuantityInput">
-          <span class="text-[10px] text-gray-500 mt-0.5 block" id="orderStockHint">Maksimum: ${initialProd.stock} ${esc(initialProd.unit)}</span>
-        </div>
-        <div class="form-field">
-          <label>Tujuan / Pembeli / Cabang *</label>
-          <input name="to" required placeholder="Contoh: Toko Cabang Jakarta / Bapak Budi" list="destSuggestions">
-          <datalist id="destSuggestions">
-            <option value="Toko Cabang Jakarta">
-            <option value="Toko Cabang Surabaya">
-            <option value="Customer Marketplace">
-            <option value="Pelanggan Grosir Utama">
-            <option value="Mitra Distribusi Bandung">
-          </datalist>
-        </div>
-        <div class="form-field">
-          <label>Lokasi Asal Barang</label>
-          <input name="from" id="orderOriginInput" value="${esc(initialProd.location || 'Gudang Utama')}" placeholder="Gudang Utama">
-        </div>
-        <div class="form-field">
-          <label>Penanggung Jawab</label>
-          <input name="requester" value="${esc(currentUser?.name || 'Admin Gudang')}" required>
-        </div>
-        <div class="form-field full">
-          <label>Catatan / Nomor Referensi Pesanan</label>
-          <input name="notes" placeholder="Contoh: PO-2026-991 atau kirim via JNE Kargo">
-        </div>
-      </form>
-    `,
-    'Buat Pesanan & Masuk Kemas'
-  );
-
-  const select = $('#orderProductSelect');
-  const qtyInput = $('#orderQuantityInput');
-  const stockHint = $('#orderStockHint');
-  const originInput = $('#orderOriginInput');
-  const form = $('#orderWorkflowForm');
-
-  select?.addEventListener('change', () => {
-    const opt = select.selectedOptions[0];
-    const stock = Number(opt?.dataset.stock || 0);
-    const unit = opt?.dataset.unit || 'unit';
-    const loc = opt?.dataset.location || 'Gudang Utama';
-    if (qtyInput) {
-      qtyInput.max = stock;
-      if (Number(qtyInput.value) > stock) qtyInput.value = stock;
-    }
-    if (stockHint) stockHint.textContent = `Maksimum: ${stock} ${unit}`;
-    if (originInput && !originInput.value) originInput.value = loc;
-  });
-
-  form?.addEventListener('submit', e => { e.preventDefault(); $('#modalSubmit')?.click(); });
-
-  $('#modalSubmit').addEventListener('click', async () => {
-    if (!form || !form.reportValidity()) return;
-    const btn = $('#modalSubmit');
-    if (btn) btn.disabled = true;
-
-    const data = Object.fromEntries(new FormData(form));
-    data.quantity = Number(data.quantity);
-    
-    try {
-      await api('/api/approvals', {
-        method: 'POST',
-        body: JSON.stringify(data)
-      });
-      closeModal();
-      await refresh();
-      toast('Pesanan distribusi berhasil dibuat dan masuk ke tahap "Siap Dikemas".');
-      openDistributionWorkflowModal('pending');
-    } catch (err) {
-      toast(err.message);
-      if (btn) btn.disabled = false;
-    }
-  });
-}
-
-function openDistributionWorkflowModal(activeTab = 'all') {
-  const approvals = dashboard.approvals || [];
-  
-  const pendingCount = approvals.filter(a => a.status === 'pending').length;
-  const approvedCount = approvals.filter(a => a.status === 'approved').length;
-  const inTransitCount = approvals.filter(a => a.status === 'in_transit' || a.status === 'shipping').length;
-  const invoicedCount = approvals.filter(a => a.status === 'invoiced').length;
-
-  const renderList = (tab) => {
-    let filtered = approvals;
-    if (tab === 'pending') filtered = approvals.filter(a => a.status === 'pending');
-    else if (tab === 'approved') filtered = approvals.filter(a => a.status === 'approved');
-    else if (tab === 'in_transit') filtered = approvals.filter(a => a.status === 'in_transit' || a.status === 'shipping');
-    else if (tab === 'invoiced') filtered = approvals.filter(a => a.status === 'invoiced');
-
-    if (!filtered.length) {
-      return `
-        <div class="p-8 text-center text-xs text-gray-400 font-medium bg-gray-50 rounded-lg flex flex-col items-center justify-center gap-2">
-          <span>Tidak ada pesanan di kategori ini.</span>
-          <button type="button" class="px-3 py-1 bg-white border border-gray-200 text-sky-600 rounded text-xs font-semibold hover:bg-sky-50 transition" onclick="openCreateOrderModal()">
-            + Buat Pesanan Baru
-          </button>
-        </div>
-      `;
-    }
-
-    return filtered.map(item => {
-      let badgeHtml = '';
-      let actionButtons = '';
-
-      if (item.status === 'pending') {
-        badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-50 text-amber-700 border border-amber-200">📦 Siap Dikemas</span>`;
-        actionButtons = `
-          <button type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition inline-flex items-center gap-1" data-print-receipt="${esc(item.id)}" title="Cetak Surat Jalan & Struk Thermal">
-            🖨 Surat Jalan
-          </button>
-          <button type="button" class="px-3 py-1.5 text-xs font-semibold rounded bg-sky-600 text-white hover:bg-sky-700 transition inline-flex items-center gap-1 shadow-xs" data-wf-transition="pack" data-id="${esc(item.id)}">
-            📦 Kemas Paket
-          </button>
-          <button type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded bg-gray-100 text-gray-600 hover:bg-rose-50 hover:text-rose-700 transition" data-wf-transition="cancel" data-id="${esc(item.id)}" title="Batalkan pesanan">
-            ✕ Batal
-          </button>
-        `;
-      } else if (item.status === 'approved') {
-        badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-blue-50 text-blue-700 border border-blue-200">🚚 Siap Dikirim</span>`;
-        actionButtons = `
-          <button type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition inline-flex items-center gap-1" data-print-receipt="${esc(item.id)}" title="Cetak Surat Jalan & Struk Thermal">
-            🖨 Surat Jalan
-          </button>
-          <button type="button" class="px-3 py-1.5 text-xs font-semibold rounded bg-indigo-600 text-white hover:bg-indigo-700 transition inline-flex items-center gap-1 shadow-xs" data-wf-transition="ship" data-id="${esc(item.id)}">
-            🚚 Kirim Pesanan
-          </button>
-        `;
-      } else if (item.status === 'in_transit' || item.status === 'shipping') {
-        badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-emerald-50 text-emerald-700 border border-emerald-200">📍 Dalam Pengiriman</span>`;
-        actionButtons = `
-          <button type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition inline-flex items-center gap-1" data-print-receipt="${esc(item.id)}" title="Cetak Resi & Surat Jalan">
-            🖨 Cetak Resi
-          </button>
-          <button type="button" class="px-3 py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 transition inline-flex items-center gap-1 shadow-sm" data-wf-transition="invoice" data-id="${esc(item.id)}">
-            📄 Terbitkan Faktur & Selesai
-          </button>
-        `;
-      } else if (item.status === 'invoiced') {
-        badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-purple-50 text-purple-700 border border-purple-200">✅ Faktur Diterbitkan</span>`;
-        actionButtons = `
-          <button type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition inline-flex items-center gap-1" data-print-receipt="${esc(item.id)}" title="Cetak Faktur & Struk">
-            🖨 Cetak Bukti
-          </button>
-          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded border border-emerald-200 inline-flex items-center gap-1">
-            ✓ Selesai · Stok Terpotong
-          </span>
-        `;
-      } else {
-        badgeHtml = `<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-gray-100 text-gray-600">Dibatalkan</span>`;
-      }
-
-      return `
-        <div class="p-3.5 bg-white border border-gray-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:border-gray-300 transition">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 mb-1 flex-wrap">
-              ${badgeHtml}
-              <strong class="text-xs font-bold text-gray-900">${esc(item.title || item.productName)}</strong>
-              ${item.invoiceNo ? `<span class="text-[10px] font-mono bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">${esc(item.invoiceNo)}</span>` : ''}
-            </div>
-            <div class="text-xs text-gray-600">
-              <span class="font-bold text-gray-900">${esc(item.quantity)} ${esc(item.unit || 'unit')}</span> · ${esc(item.productName || item.sku)}
-            </div>
-            <div class="text-[11px] text-gray-500 mt-1 flex items-center gap-2 flex-wrap">
-              <span>📍 Rute: <strong class="text-gray-700">${esc(item.from || 'Gudang')}</strong> → <strong class="text-gray-700">${esc(item.to || item.customer || 'Pelanggan')}</strong></span>
-              ${item.courier ? `<span>🚚 Kurir: <strong class="text-gray-700">${esc(item.courier)} (${esc(item.trackingNo)})</strong></span>` : ''}
-              <span>🕒 ${timeAgo(item.createdAt)}</span>
-              ${item.notes ? `<span class="text-gray-400 italic">"${esc(item.notes)}"</span>` : ''}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            ${actionButtons}
-          </div>
-        </div>
-      `;
-    }).join('');
-  };
-
-  modalFrame(
-    'Alur Aktivitas Penjualan & Distribusi',
-    'Kelola alur fisik: Pengemasan paket, pengiriman pesanan, hingga penerbitan faktur keluar.',
-    `
-      <div class="flex flex-col gap-3">
-        <!-- Actions Topbar inside Modal -->
-        <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-gray-100">
-          <div class="flex items-center gap-1 p-1 bg-gray-100 rounded-lg text-xs overflow-x-auto" id="wfTabsNav">
-            <button type="button" class="px-2.5 py-1 font-semibold rounded-md transition ${activeTab==='all'?'bg-white text-gray-900 shadow-xs font-bold':'text-gray-500 hover:text-gray-900'}" data-wftab="all">
-              Semua (${approvals.length})
-            </button>
-            <button type="button" class="px-2.5 py-1 font-semibold rounded-md transition ${activeTab==='pending'?'bg-white text-amber-700 shadow-xs font-bold':'text-gray-500 hover:text-gray-900'}" data-wftab="pending">
-              Siap Dikemas (${pendingCount})
-            </button>
-            <button type="button" class="px-2.5 py-1 font-semibold rounded-md transition ${activeTab==='approved'?'bg-white text-blue-700 shadow-xs font-bold':'text-gray-500 hover:text-gray-900'}" data-wftab="approved">
-              Siap Dikirim (${approvedCount})
-            </button>
-            <button type="button" class="px-2.5 py-1 font-semibold rounded-md transition ${activeTab==='in_transit'?'bg-white text-emerald-700 shadow-xs font-bold':'text-gray-500 hover:text-gray-900'}" data-wftab="in_transit">
-              Dalam Pengiriman (${inTransitCount})
-            </button>
-            <button type="button" class="px-2.5 py-1 font-semibold rounded-md transition ${activeTab==='invoiced'?'bg-white text-purple-700 shadow-xs font-bold':'text-gray-500 hover:text-gray-900'}" data-wftab="invoiced">
-              Faktur Diterbitkan (${invoicedCount})
-            </button>
-          </div>
-          <button type="button" id="modalBtnCreateNewOrder" class="px-2.5 py-1 text-xs font-semibold rounded bg-sky-600 text-white hover:bg-sky-700 transition inline-flex items-center gap-1 shrink-0">
-            <span>+</span> Pesanan Baru
-          </button>
-        </div>
-
-        <!-- Orders List Container -->
-        <div class="space-y-2 max-h-[380px] overflow-y-auto pr-1" id="wfItemsList">
-          ${renderList(activeTab)}
-        </div>
-      </div>
-    `,
-    'Tutup'
-  );
-
-  const cancelBtn = $('.modal-foot .secondary');
-  if (cancelBtn) cancelBtn.style.display = 'none';
-  const closeBtn = $('#modalSubmit');
-  if (closeBtn) {
-    closeBtn.textContent = 'Selesai';
-    closeBtn.addEventListener('click', closeModal);
-  }
-
-  $('#modalBtnCreateNewOrder')?.addEventListener('click', () => {
-    closeModal();
-    openCreateOrderModal();
-  });
-
-  // Handle Tab Switching
-  $$('[data-wftab]', $('#modal')).forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.wftab;
-      $$('[data-wftab]', $('#modal')).forEach(b => {
-        const isCurrent = b.dataset.wftab === tab;
-        b.className = `px-2.5 py-1 font-semibold rounded-md transition ${isCurrent ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-900'}`;
-      });
-      $('#wfItemsList').innerHTML = renderList(tab);
-      attachTransitionHandlers();
-    });
-  });
-
-  const attachTransitionHandlers = () => {
-    $$('[data-wf-transition]', $('#modal')).forEach(button => {
-      button.addEventListener('click', async () => {
-        const stage = button.dataset.wfTransition;
-        const id = button.dataset.id;
-        button.disabled = true;
-
-        let courier = '';
-        let trackingNo = '';
-
-        if (stage === 'ship') {
-          courier = window.prompt('Masukkan nama ekspedisi / kurir pengantar:', 'Kurir Internal');
-          if (courier === null) { button.disabled = false; return; }
-          trackingNo = window.prompt('Masukkan nomor resi / surat jalan (opsional):', `RESI-${Date.now().toString().slice(-6)}`);
-          if (trackingNo === null) { button.disabled = false; return; }
-        }
-
-        try {
-          await api(`/api/approvals/${encodeURIComponent(id)}/transition`, {
-            method: 'POST',
-            body: JSON.stringify({ stage, courier, trackingNo })
-          });
-          await refresh();
-          toast(
-            stage === 'pack' ? 'Pesanan berhasil dikemas dan kini Siap Dikirim.' :
-            stage === 'ship' ? 'Pesanan telah diserahkan ke kurir dan Dalam Pengiriman.' :
-            stage === 'invoice' ? 'Faktur resmi diterbitkan dan stok fisik otomatis terpotong!' :
-            'Pesanan dibatalkan.'
-          );
-          openDistributionWorkflowModal(
-            stage === 'pack' ? 'approved' :
-            stage === 'ship' ? 'in_transit' :
-            stage === 'invoice' ? 'invoiced' : 'all'
-          );
-        } catch (err) {
-          toast(err.message);
-          button.disabled = false;
-        }
-      });
-    });
-  };
-
-  attachTransitionHandlers();
-}
-
-window.openCreateOrderModal = openCreateOrderModal;
-window.openDistributionWorkflowModal = openDistributionWorkflowModal;
-
-// Event listeners for Sales & Distribution activity controls
-$('#btnNewOrderModal')?.addEventListener('click', () => openCreateOrderModal());
-$('#cardToBePacked')?.addEventListener('click', () => openDistributionWorkflowModal('pending'));
-$('#cardToBeShipped')?.addEventListener('click', () => openDistributionWorkflowModal('approved'));
-$('#cardInTransit')?.addEventListener('click', () => openDistributionWorkflowModal('in_transit'));
-$('#cardInvoiced')?.addEventListener('click', () => openDistributionWorkflowModal('invoiced'));
-
-
-
 document.body.addEventListener('click', async e => {
   const edit = e.target.closest('[data-edit]');
   const count = e.target.closest('[data-count]');
@@ -2366,15 +1822,10 @@ document.body.addEventListener('click', async e => {
   const restock = e.target.closest('[data-restock]');
   const approvalAction = e.target.closest('[data-approval-action]');
   const barcodeBtn = e.target.closest('[data-barcode]');
-  const printReceiptBtn = e.target.closest('[data-print-receipt]');
 
   if (barcodeBtn) {
     const p = dashboard.products.find(x => x.id === barcodeBtn.dataset.barcode);
     if (p) openBarcodeLabelModal(p);
-  }
-  if (printReceiptBtn) {
-    const item = (dashboard.approvals || []).find(x => x.id === printReceiptBtn.dataset.printReceipt);
-    if (item) openPrintReceiptModal(item);
   }
 
   if (edit) {
@@ -2496,8 +1947,8 @@ function setAuthMode(mode) {
       box?.classList.remove('is-valid', 'is-invalid');
     }
     if ($('#authTitle')) $('#authTitle').textContent = registration ? 'Buat Akun Stockly' : 'Selamat datang kembali';
-    if ($('#authSubtitle')) $('#authSubtitle').textContent = registration ? 'Daftar untuk mulai mengelola stok gudang.' : 'Masuk ke akun untuk melanjutkan ke dashboard stok.';
-    if ($('#authSubmit')) $('#authSubmit').textContent = registration ? 'Buat Akun Baru' : 'Masuk ke Dashboard';
+    if ($('#authSubtitle')) $('#authSubtitle').textContent = registration ? 'Daftar untuk mulai mengelola stok gudang.' : 'Masuk ke akun untuk melanjutkan pengelolaan stok.';
+    if ($('#authSubmit')) $('#authSubmit').textContent = registration ? 'Buat Akun Baru' : 'Masuk ke Beranda';
     if ($('#authEmailLabel span')) $('#authEmailLabel span').textContent = registration ? 'Alamat Email (Gmail / Email Akun)' : 'Email atau Nama Pengguna';
     if ($('#authEmailLabel input')) $('#authEmailLabel input').placeholder = registration ? 'nama@gmail.com' : 'nama@email.com atau nama akun';
     if ($('#forgotPasswordWrap')) $('#forgotPasswordWrap').hidden = registration;
@@ -2512,60 +1963,14 @@ function showAuth() {
   if ($('#bottomNav')) $('#bottomNav').hidden = true;
 }
 
-// Multi-Account & Fast Switcher System (like Instagram / Google)
-function getSavedAccounts() {
-  try {
-    const raw = localStorage.getItem('stokly_accounts');
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveAccountToStorage(user) {
-  if (!user || !user.id) return;
-  const token = user.token || localStorage.getItem('stokly_token');
-  if (!token) return;
-  let accounts = getSavedAccounts().filter(a => a.id !== user.id && a.email !== user.email);
-  accounts.unshift({
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role || 'user',
-    token: token,
-    storeName: user.storeName || '',
-    storeLogo: user.storeLogo || '',
-    lastActive: Date.now()
-  });
-  localStorage.setItem('stokly_accounts', JSON.stringify(accounts.slice(0, 8)));
-}
-
-function removeSavedAccount(accountId) {
-  let accounts = getSavedAccounts().filter(a => a.id !== accountId);
-  localStorage.setItem('stokly_accounts', JSON.stringify(accounts));
-}
-
-async function switchToAccount(targetAccount) {
-  if (!targetAccount || !targetAccount.token) return;
-  localStorage.setItem('stokly_token', targetAccount.token);
-  localStorage.setItem('stokly_user', JSON.stringify(targetAccount));
-  currentUser = targetAccount;
-  saveAccountToStorage(targetAccount);
-  closeModal();
-  toast(`Beralih ke akun ${targetAccount.name}...`);
-  await enterApp(targetAccount, true);
-}
-
+// Single-Account Menu Modal (Profil Toko & Keluar dari Akun)
 function openAccountSwitcherModal() {
   const current = currentUser || {};
-  const accounts = getSavedAccounts();
-  const otherAccounts = accounts.filter(a => a.id !== current.id && a.email !== current.email);
   const currentInitials = (current.name || 'A').split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
   const isAdmin = current.role?.toLowerCase() === 'admin';
 
   const bodyHtml = `
     <div class="space-y-4">
-      <!-- Currently Active Account -->
       <div>
         <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Akun Sedang Digunakan</label>
         <div class="p-3 bg-red-50/60 border border-red-200 rounded-xl flex items-center justify-between gap-3 shadow-xs">
@@ -2574,9 +1979,9 @@ function openAccountSwitcherModal() {
               ${currentInitials}
             </div>
             <div class="min-w-0 flex-1">
-              <strong class="block text-sm text-gray-900 truncate">${current.name || 'Pengguna'}</strong>
-              <span class="block text-xs text-gray-500 truncate">${current.email || '—'} · <span class="capitalize text-red-600 font-semibold">${isAdmin ? 'Administrator' : (current.role || 'User')}</span></span>
-              ${current.storeName ? `<span class="block text-[11px] text-gray-600 font-medium truncate mt-0.5">🏪 ${current.storeName}</span>` : ''}
+              <strong class="block text-sm text-gray-900 truncate">${esc(current.name || 'Pengguna')}</strong>
+              <span class="block text-xs text-gray-500 truncate">${esc(current.email || '—')} · <span class="capitalize text-red-600 font-semibold">${isAdmin ? 'Admin' : (esc(current.role || 'Staf'))}</span></span>
+              ${current.storeName ? `<span class="block text-[11px] text-gray-600 font-medium truncate mt-0.5">🏪 ${esc(current.storeName)}</span>` : ''}
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-green-100 text-green-700 shrink-0 flex items-center gap-1.5 border border-green-200">
@@ -2585,54 +1990,6 @@ function openAccountSwitcherModal() {
         </div>
       </div>
 
-      <!-- Other Saved Accounts -->
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <label class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Beralih Cepat ke Akun Lain (${otherAccounts.length})</label>
-        </div>
-        ${otherAccounts.length === 0 ? `
-          <div class="p-3.5 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center text-xs text-gray-500">
-            Belum ada akun lain yang tersimpan di perangkat ini. Klik tombol di bawah untuk menambah akun staf, manajer, atau toko lain.
-          </div>
-        ` : `
-          <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
-            ${otherAccounts.map(acc => {
-              const inits = (acc.name || 'A').split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
-              return `
-                <div class="p-2.5 bg-white border border-gray-200 hover:border-gray-300 rounded-xl flex items-center justify-between gap-2 transition hover:bg-gray-50/50">
-                  <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="window.__switchAccountAction('${acc.id}')">
-                    <div class="w-8 h-8 rounded-full bg-gray-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                      ${inits}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <strong class="block text-xs text-gray-900 truncate">${acc.name}</strong>
-                      <span class="block text-[11px] text-gray-500 truncate">${acc.email} · <span class="capitalize font-medium text-gray-600">${acc.role || 'User'}</span></span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-gray-100 hover:bg-gray-200 text-gray-800 transition" onclick="window.__switchAccountAction('${acc.id}')">
-                      Beralih
-                    </button>
-                    <button type="button" class="w-6 h-6 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition" title="Hapus dari daftar cepat perangkat ini" onclick="window.__removeAccountAction('${acc.id}')">
-                      ✕
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `}
-      </div>
-
-      <!-- Quick Add Account Button -->
-      <div class="pt-2 border-t border-gray-100">
-        <button type="button" id="btnModalAddNewAccount" class="w-full py-2.5 px-3 border border-dashed border-red-300 hover:border-red-500 hover:bg-red-50/50 rounded-xl text-xs font-semibold text-red-600 flex items-center justify-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          + Tambah Akun Lain ke Perangkat Ini
-        </button>
-      </div>
-
-      <!-- Footer Actions -->
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
         <button type="button" id="btnModalGoProfile" class="text-xs text-gray-700 hover:text-gray-900 font-semibold">
           Profil Toko →
@@ -2644,13 +2001,10 @@ function openAccountSwitcherModal() {
     </div>
   `;
 
-  modalFrame('Kelola Akun', '', bodyHtml);
+  modalFrame('Menu Akun', '', bodyHtml);
   const foot = $('.modal-foot');
   if (foot) foot.style.display = 'none';
 
-  $('#btnModalAddNewAccount')?.addEventListener('click', () => {
-    openAddNewAccountFormModal();
-  });
   $('#btnModalGoProfile')?.addEventListener('click', () => {
     closeModal();
     go('profile');
@@ -2660,77 +2014,6 @@ function openAccountSwitcherModal() {
     logout();
   });
 }
-
-function openAddNewAccountFormModal() {
-  const formHtml = `
-    <form id="addAccountSubForm" class="space-y-3">
-      <div class="p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-xl text-xs">
-        Masuk dengan akun lain untuk disimpan di perangkat ini. Setelah masuk, Anda bisa beralih akun kapan saja secara instan.
-      </div>
-      <div class="form-field">
-        <label>Email atau Nama Pengguna *</label>
-        <input name="email" id="addAccountIdentifier" required autocomplete="username" placeholder="nama@email.com atau nama akun">
-      </div>
-      <div class="form-field">
-        <label>Kata Sandi *</label>
-        <input name="password" id="addAccountPassword" type="password" required autocomplete="current-password" placeholder="Minimal 8 karakter">
-      </div>
-      <div class="pt-2 flex items-center justify-between gap-2">
-        <button type="button" class="button secondary text-xs" onclick="openAccountSwitcherModal()">
-          ← Kembali
-        </button>
-        <button type="submit" class="button primary text-xs font-semibold" id="btnSubmitAddAccount">
-          Masuk &amp; Simpan Akun
-        </button>
-      </div>
-    </form>
-  `;
-
-  modalFrame('Tambah Akun Baru', 'Masukkan data akun yang ingin Anda simpan di perangkat ini.', formHtml);
-  const foot = $('.modal-foot');
-  if (foot) foot.style.display = 'none';
-
-  $('#addAccountSubForm')?.addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = $('#btnSubmitAddAccount');
-    if (btn) btn.disabled = true;
-    const identifier = $('#addAccountIdentifier')?.value.trim();
-    const password = $('#addAccountPassword')?.value;
-    try {
-      const res = await api('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email: identifier, password })
-      });
-      if (res.user) {
-        if (res.token) res.user.token = res.token;
-        saveAccountToStorage(res.user);
-        currentUser = res.user;
-        localStorage.setItem('stokly_token', res.token);
-        localStorage.setItem('stokly_user', JSON.stringify(res.user));
-        closeModal();
-        await enterApp(res.user, true);
-        toast(`Akun ${res.user.name} berhasil ditambahkan dan aktif!`);
-      }
-    } catch (err) {
-      toast(err.message || 'Gagal masuk akun');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  });
-}
-
-window.__switchAccountAction = async function(accountId) {
-  const accounts = getSavedAccounts();
-  const target = accounts.find(a => a.id === accountId);
-  if (!target) return;
-  await switchToAccount(target);
-};
-
-window.__removeAccountAction = function(accountId) {
-  removeSavedAccount(accountId);
-  toast('Akun dihapus dari perangkat ini.');
-  openAccountSwitcherModal();
-};
 
 async function enterApp(user, shouldRefresh = true) {
   if (!user) return;
@@ -2754,7 +2037,6 @@ async function enterApp(user, shouldRefresh = true) {
   if ($('#profileUserName')) $('#profileUserName').value = user.name || '';
   updateStorePreview(user);
   if (user.storeLogo) updateStoreLogoUI(user.storeLogo);
-  saveAccountToStorage(user);
   $$('.admin-only').forEach(el => el.hidden = !isAdmin);
 
   // Preserve current active route on reload/enter (clean URLs without #)
@@ -2763,7 +2045,6 @@ async function enterApp(user, shouldRefresh = true) {
 
   if (shouldRefresh) {
     await refresh();
-    await refreshPushState();
   }
 }
 
@@ -3189,60 +2470,6 @@ document.body.addEventListener('click', async e => {
   }
 });
 
-function base64ToBytes(value) {
-  const padding = '='.repeat((4 - value.length % 4) % 4);
-  const raw = atob(value.replace(/-/g, '+').replace(/_/g, '/') + padding);
-  return Uint8Array.from(raw, c => c.charCodeAt(0));
-}
-
-async function refreshPushState() {
-  const btn = $('#enableNotifications'), status = $('#pushStatus'), test = $('#testNotification');
-  if (!btn || !currentUser) return;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    status.textContent = 'Browser ini belum mendukung notifikasi web. Coba Chrome atau pasang aplikasi dari browser HP.';
-    btn.disabled = true;
-    return;
-  }
-  const reg = serviceWorkerRegistration || await navigator.serviceWorker.ready;
-  const subscription = await reg.pushManager.getSubscription();
-  btn.textContent = subscription ? 'Nonaktifkan Notifikasi' : 'Aktifkan Notifikasi';
-  status.textContent = subscription ? 'Notifikasi aktif di perangkat ini.' : 'Izinkan notifikasi agar pembaruan penting bisa muncul di perangkat ini.';
-  test.hidden = !subscription;
-}
-
-$('#enableNotifications')?.addEventListener('click', async () => {
-  try {
-    if (!window.isSecureContext) throw new Error('Notifikasi HP perlu situs HTTPS. Gunakan alamat publik setelah aplikasi dipublikasikan.');
-    const reg = serviceWorkerRegistration || await navigator.serviceWorker.ready;
-    let subscription = await reg.pushManager.getSubscription();
-    if (subscription) {
-      await api('/api/push/subscribe', { method: 'DELETE', body: JSON.stringify({ endpoint: subscription.endpoint }) });
-      await subscription.unsubscribe();
-      toast('Notifikasi dimatikan di perangkat ini.');
-    } else {
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Izin notifikasi belum diberikan di browser.');
-      const key = await api('/api/push/key');
-      const applicationServerKey = base64ToBytes(key.publicKey);
-      subscription = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
-      await api('/api/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription }) });
-      toast('Notifikasi aktif di perangkat ini.');
-    }
-    await refreshPushState();
-  } catch (error) {
-    toast(error.message);
-  }
-});
-
-$('#testNotification')?.addEventListener('click', async () => {
-  try {
-    await api('/api/push/test', { method: 'POST' });
-    toast('Notifikasi uji dikirim.');
-  } catch (error) {
-    toast(error.message);
-  }
-});
-
 window.addEventListener('error', e => {
   if (currentUser) {
     api('/api/client-errors', {
@@ -3261,20 +2488,8 @@ window.addEventListener('unhandledrejection', e => {
   }
 });
 
-// Account Switcher trigger (single unified entry point in topbar)
+// Account Menu trigger (single unified entry point in topbar)
 $('#btnOpenAccountSwitcher')?.addEventListener('click', openAccountSwitcherModal);
-
-$('#globalSearchInput')?.addEventListener('input', e => {
-  const query = e.target.value.toLowerCase().trim();
-  if (query) {
-    go('products');
-    const pSearch = $('#productSearch');
-    if (pSearch) {
-      pSearch.value = query;
-      pSearch.dispatchEvent(new Event('input'));
-    }
-  }
-});
 
 initializeApp();
 
