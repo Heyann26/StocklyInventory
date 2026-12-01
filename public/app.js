@@ -599,7 +599,7 @@ window.addEventListener('popstate', () => {
   }
 });
 
-function closeModal() {
+function stopCameraScanner() {
   if (window.__activeCameraStream) {
     try {
       window.__activeCameraStream.getTracks().forEach(t => t.stop());
@@ -610,10 +610,43 @@ function closeModal() {
     clearInterval(window.__activeBarcodeTimer);
     window.__activeBarcodeTimer = null;
   }
+}
+
+async function startCameraBarcodeDetector(videoEl, onDetected) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error('Kamera tidak didukung oleh browser ini.');
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: 'environment' }
+  });
+  window.__activeCameraStream = stream;
+  videoEl.srcObject = stream;
+  videoEl.classList.remove('hidden');
+
+  if ('BarcodeDetector' in window) {
+    const detector = new window.BarcodeDetector({
+      formats: ['code_128', 'ean_13', 'ean_8', 'qr_code', 'upc_a', 'upc_e']
+    });
+    window.__activeBarcodeTimer = setInterval(async () => {
+      try {
+        const barcodes = await detector.detect(videoEl);
+        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+          onDetected(barcodes[0].rawValue);
+        }
+      } catch (_) {}
+    }, 450);
+  } else {
+    toast('Kamera aktif, namun deteksi otomatis browser belum didukung. Gunakan scanner USB/Bluetooth atau ketik kode.');
+  }
+}
+
+function closeModal() {
+  stopCameraScanner();
   $('#modalBackdrop').classList.remove('open');
 }
 
 function modalFrame(title, subtitle, body, submitText = 'Simpan', secondaryText = 'Batal') {
+  stopCameraScanner();
   $('#modal').innerHTML = `
     <div class="modal-head">
       <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
@@ -629,11 +662,11 @@ function modalFrame(title, subtitle, body, submitText = 'Simpan', secondaryText 
   $$('[data-close]', $('#modal')).forEach(b => b.addEventListener('click', closeModal));
 }
 
-// Quick Action: Barcode Scanner Modal
+// Quick Action: Barcode Scanner Modal (Cek atau Langsung Daftarkan Barang Baru)
 function openBarcodeScannerModal() {
   modalFrame(
     'Scan Barcode Produk',
-    'Arahkan kamera atau masukkan barcode/SKU produk untuk pencarian instan.',
+    'Arahkan kamera atau tembak alat scanner untuk cek stok atau daftarkan barang baru.',
     `
       <div class="flex flex-col gap-3">
         <div class="relative bg-gray-900 rounded-xl p-4 text-center text-white flex flex-col items-center justify-center min-h-[190px] overflow-hidden">
@@ -642,25 +675,25 @@ function openBarcodeScannerModal() {
           <div id="viewfinderPlaceholder" class="relative z-10 flex flex-col items-center justify-center">
             <svg class="w-12 h-12 text-gray-500 mb-2 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
             <span class="text-xs font-semibold text-gray-300">Viewfinder Pemindai Siap</span>
-            <span class="text-[10px] text-gray-400">Pindai barcode langsung via kamera atau ketik SKU</span>
+            <span class="text-[10px] text-gray-400">Pindai barcode kemasan atau ketik SKU</span>
           </div>
           <button type="button" id="btnToggleCamera" class="relative z-20 mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-[11px] font-semibold rounded-lg transition">
             📷 Aktifkan Kamera
           </button>
         </div>
         <div class="flex gap-2">
-          <input type="text" id="barcodeScanInput" placeholder="Ketik SKU (misal: KOP-AR-250)..." class="flex-1 h-10 px-3 border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500 uppercase">
-          <button type="button" id="btnLookupSku" class="button primary px-4 text-xs font-semibold">Cari SKU</button>
+          <input type="text" id="barcodeScanInput" placeholder="Scan / ketik kode barcode atau SKU..." class="flex-1 h-10 px-3 border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-brand-500">
+          <button type="button" id="btnLookupSku" class="button primary px-4 text-xs font-semibold">Cari</button>
         </div>
-        <div id="barcodeScanResult" class="p-3 bg-gray-50 border border-gray-100 rounded-lg hidden">
-          <!-- Live found item info -->
-        </div>
-        <div class="text-[10px] text-gray-500">
-          💡 SKU Cepat: ${dashboard.products.slice(0, 4).map(p=>`<button type="button" class="text-brand-600 underline font-semibold mr-1.5" data-quick-sku="${esc(p.sku)}">${esc(p.sku)}</button>`).join('')}
-        </div>
+        <div id="barcodeScanResult" class="p-3 bg-gray-50 border border-gray-200 rounded-lg hidden"></div>
+        ${dashboard.products.length ? `
+          <div class="text-[10px] text-gray-500">
+            SKU Cepat: ${dashboard.products.slice(0, 4).map(p=>`<button type="button" class="text-brand-600 underline font-semibold mr-1.5" data-quick-sku="${esc(p.sku)}">${esc(p.sku)}</button>`).join('')}
+          </div>
+        ` : ''}
       </div>
     `,
-    'Tutup Pemindai'
+    'Tutup'
   );
 
   const input = $('#barcodeScanInput');
@@ -669,78 +702,67 @@ function openBarcodeScannerModal() {
   const video = $('#barcodeVideo');
   const placeholder = $('#viewfinderPlaceholder');
 
+  const stopUiCamera = () => {
+    stopCameraScanner();
+    video?.classList.add('hidden');
+    placeholder?.classList.remove('hidden');
+    if (btnToggleCam) btnToggleCam.innerHTML = '📷 Aktifkan Kamera';
+  };
+
   btnToggleCam?.addEventListener('click', async () => {
     if (window.__activeCameraStream) {
-      window.__activeCameraStream.getTracks().forEach(t => t.stop());
-      window.__activeCameraStream = null;
-      if (window.__activeBarcodeTimer) {
-        clearInterval(window.__activeBarcodeTimer);
-        window.__activeBarcodeTimer = null;
-      }
-      video.classList.add('hidden');
-      placeholder.classList.remove('hidden');
-      btnToggleCam.innerHTML = '📷 Aktifkan Kamera';
+      stopUiCamera();
       return;
     }
-
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        toast('Kamera tidak didukung oleh browser Anda.');
-        return;
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
-      });
-      window.__activeCameraStream = stream;
-      video.srcObject = stream;
-      video.classList.remove('hidden');
-      placeholder.classList.add('hidden');
+      placeholder?.classList.add('hidden');
       btnToggleCam.innerHTML = '⏹ Matikan Kamera';
-
-      if ('BarcodeDetector' in window) {
-        const barcodeDetector = new window.BarcodeDetector({
-          formats: ['code_128', 'ean_13', 'ean_8', 'qr_code', 'upc_a', 'upc_e']
-        });
-        window.__activeBarcodeTimer = setInterval(async () => {
-          try {
-            const barcodes = await barcodeDetector.detect(video);
-            if (barcodes && barcodes.length > 0) {
-              const code = barcodes[0].rawValue;
-              if (input) input.value = code;
-              lookup();
-            }
-          } catch (_) {}
-        }, 500);
-      }
+      await startCameraBarcodeDetector(video, code => {
+        if (input) input.value = code;
+        stopUiCamera();
+        lookup();
+        toast(`Barcode terbaca: ${code}`);
+      });
     } catch (err) {
+      stopUiCamera();
       toast('Gagal mengakses kamera: ' + (err.message || 'Izin kamera ditolak'));
     }
   });
 
   const lookup = () => {
-    const query = (input?.value || '').trim().toLowerCase();
+    const rawQuery = (input?.value || '').trim();
+    const query = rawQuery.toLowerCase();
     if (!query) return;
     const match = dashboard.products.find(p => p.sku.toLowerCase() === query || p.name.toLowerCase().includes(query));
+    resultBox.classList.remove('hidden');
     if (match) {
-      resultBox.classList.remove('hidden');
       resultBox.innerHTML = `
-        <div class="flex items-center justify-between">
-          <div>
-            <strong class="block text-xs font-bold text-gray-900">${esc(match.name)}</strong>
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <strong class="block text-xs font-bold text-gray-900 truncate">${esc(match.name)}</strong>
             <span class="text-[10px] text-gray-500">${esc(match.sku)} · ${esc(match.location)} · Stok: <b class="text-gray-900">${match.stock} ${esc(match.unit)}</b></span>
           </div>
-          <button type="button" class="px-2.5 py-1 text-xs font-semibold bg-brand-500 text-white rounded-lg shadow-sm" data-adjust="${esc(match.id)}">± Atur Stok</button>
+          <button type="button" class="px-2.5 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-md shrink-0" data-adjust="${esc(match.id)}">± Atur Stok</button>
         </div>
       `;
     } else {
-      resultBox.classList.remove('hidden');
-      resultBox.innerHTML = `<span class="text-xs text-rose-600 font-medium">Produk dengan SKU/nama "${esc(query)}" tidak ditemukan.</span>`;
+      resultBox.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span class="text-xs text-rose-700 font-medium">Kode "<b>${esc(rawQuery)}</b>" belum terdaftar di data produk.</span>
+          <button type="button" id="btnRegisterScannedSku" class="px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-md shrink-0">+ Daftarkan ke Data</button>
+        </div>
+      `;
+      $('#btnRegisterScannedSku')?.addEventListener('click', () => {
+        stopUiCamera();
+        openProductForm(null, rawQuery);
+      });
     }
   };
 
   $('#btnLookupSku')?.addEventListener('click', lookup);
   input?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookup(); } });
-  
+  setTimeout(() => input?.focus(), 100);
+
   $$('[data-quick-sku]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (input) input.value = btn.dataset.quickSku;
@@ -751,17 +773,27 @@ function openBarcodeScannerModal() {
   $('#modalSubmit')?.addEventListener('click', closeModal);
 }
 
-function openProductForm(product = null) {
-  const p = product || { name: '', category: '', sku: '', location: '', stock: 0, minStock: 10, unit: 'pcs', cost: 0, expiryDate: '' };
+function openProductForm(product = null, prefillSku = '') {
+  const p = product || { name: '', category: '', sku: prefillSku || '', location: '', stock: 0, minStock: 10, unit: 'pcs', cost: 0, expiryDate: '' };
   const categorySuggestions = [...new Set(['Minuman', 'Makanan', 'Sembako', 'Kesehatan', 'Gelas', 'Peralatan', 'Alat Kebersihan', 'Kemasan', 'Elektronik', 'Lainnya', ...dashboard.products.map(item => item.category), p.category].filter(Boolean))];
 
   modalFrame(
     product ? 'Edit Produk' : 'Tambah Produk',
-    product ? 'Perbarui informasi dan batas minimum stok.' : 'Tambahkan produk ke inventaris Anda.',
+    product ? 'Perbarui informasi dan batas minimum stok.' : 'Scan barcode kemasan atau ketik kode SKU untuk mendaftarkan barang.',
     `
       <form id="productForm" class="form-grid">
-        <div class="form-field full"><label>Nama produk *</label><input name="name" value="${esc(p.name)}" required placeholder="Contoh: Kopi Arabika Gayo 250g"></div>
-        <div class="form-field"><label>SKU *</label><input name="sku" value="${esc(p.sku)}" required placeholder="KOP-AR-250"></div>
+        <div class="form-field full">
+          <label>SKU / Kode Barcode *</label>
+          <div class="flex gap-2">
+            <input id="productSkuInput" name="sku" value="${esc(p.sku)}" required placeholder="Scan atau ketik kode barcode / SKU" class="flex-1">
+            <button type="button" id="btnScanSkuInline" class="button secondary px-3 text-xs font-semibold shrink-0" title="Scan barcode produk pakai kamera">📷 Scan</button>
+          </div>
+          <div id="inlineSkuScannerWrap" class="hidden mt-2 relative bg-gray-900 rounded-lg overflow-hidden h-36 flex items-center justify-center">
+            <video id="inlineSkuVideo" class="w-full h-full object-cover" playsinline autoplay muted></video>
+            <div class="absolute inset-x-6 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500 animate-pulse pointer-events-none"></div>
+          </div>
+        </div>
+        <div class="form-field full"><label>Nama produk *</label><input id="productNameInput" name="name" value="${esc(p.name)}" required placeholder="Contoh: Kopi Arabika Gayo 250g"></div>
         <div class="form-field"><label>Kategori</label><input name="category" list="categorySuggestions" value="${esc(p.category)}" placeholder="Pilih atau ketik kategori"><datalist id="categorySuggestions">${categorySuggestions.map(category => `<option value="${esc(category)}">`).join('')}</datalist></div>
         <div class="form-field"><label>Lokasi penyimpanan</label><input name="location" value="${esc(p.location)}" placeholder="Rak A-01"></div>
         <div class="form-field"><label>Satuan</label><select name="unit">${['pcs', 'botol', 'karton', 'karung', 'pack', 'kg', 'liter'].map(u => `<option ${p.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
@@ -774,6 +806,48 @@ function openProductForm(product = null) {
   );
 
   const form = $('#productForm');
+  const skuInput = $('#productSkuInput');
+  const nameInput = $('#productNameInput');
+  const scanWrap = $('#inlineSkuScannerWrap');
+  const scanVideo = $('#inlineSkuVideo');
+  const btnScanInline = $('#btnScanSkuInline');
+
+  const stopInlineScan = () => {
+    stopCameraScanner();
+    scanWrap?.classList.add('hidden');
+    if (btnScanInline) btnScanInline.textContent = '📷 Scan';
+  };
+
+  btnScanInline?.addEventListener('click', async () => {
+    if (window.__activeCameraStream) {
+      stopInlineScan();
+      return;
+    }
+    try {
+      scanWrap?.classList.remove('hidden');
+      btnScanInline.textContent = '⏹ Tutup';
+      await startCameraBarcodeDetector(scanVideo, code => {
+        if (skuInput) skuInput.value = code;
+        stopInlineScan();
+        toast(`Barcode masuk: ${code}`);
+        if (!nameInput?.value) nameInput?.focus();
+      });
+    } catch (err) {
+      stopInlineScan();
+      toast('Gagal membuka kamera: ' + (err.message || 'Izin kamera ditolak'));
+    }
+  });
+
+  // Cegah scanner USB/Bluetooth menekan Enter sebelum Nama Produk diisi
+  skuInput?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !nameInput?.value.trim()) {
+      e.preventDefault();
+      nameInput?.focus();
+    }
+  });
+
+  if (prefillSku) setTimeout(() => nameInput?.focus(), 80);
+
   form?.addEventListener('submit', e => { e.preventDefault(); $('#modalSubmit')?.click(); });
 
   $('#modalSubmit').addEventListener('click', async () => {
