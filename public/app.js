@@ -1850,6 +1850,31 @@ document.body.addEventListener('click', async e => {
   }
 });
 
+const MIN_AUTH_LOADING_MS = 650;
+
+function setAuthButtonLoading(btn, isLoading, label) {
+  if (!btn) return;
+  if (isLoading) {
+    if (!btn.dataset.idleLabel) btn.dataset.idleLabel = btn.textContent.trim();
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.classList.add('is-loading');
+    btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${esc(label || 'Memproses...')}</span>`;
+  } else {
+    const restoreLabel = label || btn.dataset.idleLabel || btn.textContent.trim();
+    btn.disabled = false;
+    btn.removeAttribute('aria-busy');
+    btn.classList.remove('is-loading');
+    btn.textContent = restoreLabel;
+    delete btn.dataset.idleLabel;
+  }
+}
+
+function waitMinAuthPause(startedAt) {
+  const remaining = Math.max(0, MIN_AUTH_LOADING_MS - (performance.now() - startedAt));
+  return remaining > 0 ? new Promise(resolve => setTimeout(resolve, remaining)) : Promise.resolve();
+}
+
 function showAuthMessage(message) {
   const el = $('#authMessage');
   if (el) el.textContent = message || '';
@@ -1948,7 +1973,7 @@ function setAuthMode(mode) {
     }
     if ($('#authTitle')) $('#authTitle').textContent = registration ? 'Buat Akun Stockly' : 'Selamat datang kembali';
     if ($('#authSubtitle')) $('#authSubtitle').textContent = registration ? 'Daftar untuk mulai mengelola stok gudang.' : 'Masuk ke akun untuk melanjutkan pengelolaan stok.';
-    if ($('#authSubmit')) $('#authSubmit').textContent = registration ? 'Buat Akun Baru' : 'Masuk ke Beranda';
+    if ($('#authSubmit')) setAuthButtonLoading($('#authSubmit'), false, registration ? 'Buat Akun Baru' : 'Masuk ke Beranda');
     if ($('#authEmailLabel span')) $('#authEmailLabel span').textContent = registration ? 'Alamat Email (Gmail / Email Akun)' : 'Email atau Nama Pengguna';
     if ($('#authEmailLabel input')) $('#authEmailLabel input').placeholder = registration ? 'nama@gmail.com' : 'nama@email.com atau nama akun';
     if ($('#forgotPasswordWrap')) $('#forgotPasswordWrap').hidden = registration;
@@ -2221,21 +2246,35 @@ $('#authNameInput')?.addEventListener('input', e => {
 
 $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const form = e.currentTarget, data = Object.fromEntries(new FormData(form));
-  const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-  if (authMode === 'login') {
-    delete data.name;
-  } else {
-    const isAvail = await checkUsername(data.name);
-    if (!isAvail) {
-      showAuthMessage('Nama pengguna sudah dipakai. Silakan pilih salah satu opsi saran nama.');
-      $('#authNameInput')?.focus();
-      return;
-    }
-  }
+  const form = e.currentTarget;
+  const submitBtn = $('#authSubmit');
+  if (submitBtn?.classList.contains('is-loading')) return;
+
+  const isRegister = authMode === 'register';
+  const defaultLabel = isRegister ? 'Buat Akun Baru' : 'Masuk ke Beranda';
+  const data = Object.fromEntries(new FormData(form));
+  const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
+  const startedAt = performance.now();
+
+  showAuthMessage('');
+  setAuthButtonLoading(submitBtn, true, isRegister ? 'Membuat akun...' : 'Memproses masuk...');
+
   try {
+    if (!isRegister) {
+      delete data.name;
+    } else {
+      const isAvail = await checkUsername(data.name);
+      if (!isAvail) {
+        showAuthMessage('Nama pengguna sudah dipakai. Silakan pilih salah satu opsi saran nama.');
+        $('#authNameInput')?.focus();
+        return;
+      }
+    }
+
     const result = await api(endpoint, { method: 'POST', body: JSON.stringify(data) });
     if (result.token) localStorage.setItem('stokly_token', result.token);
+    setAuthButtonLoading(submitBtn, true, 'Membuka beranda...');
+    await waitMinAuthPause(startedAt);
     form.reset();
     await enterApp(result.user);
     toast(`Selamat datang, ${result.user.name}.`);
@@ -2256,19 +2295,32 @@ $('#authForm').addEventListener('submit', async e => {
       }
       if (suggestionsWrap) suggestionsWrap.hidden = false;
     }
+  } finally {
+    setAuthButtonLoading(submitBtn, false, defaultLabel);
   }
 });
 
 $('#adminSetupForm').addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.currentTarget;
+  const submitBtn = form.querySelector('.auth-submit');
+  if (submitBtn?.classList.contains('is-loading')) return;
+
+  const startedAt = performance.now();
+  showAuthMessage('');
+  setAuthButtonLoading(submitBtn, true, 'Membuat akun admin...');
+
   try {
     const result = await api('/api/auth/setup', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
     if (result.token) localStorage.setItem('stokly_token', result.token);
+    setAuthButtonLoading(submitBtn, true, 'Membuka beranda...');
+    await waitMinAuthPause(startedAt);
     await enterApp(result.user);
     toast('Akun admin berhasil dibuat.');
   } catch (error) {
     showAuthMessage(error.message);
+  } finally {
+    setAuthButtonLoading(submitBtn, false, 'Buat Akun Admin');
   }
 });
 
