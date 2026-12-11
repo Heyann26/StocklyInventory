@@ -12,14 +12,14 @@ Proyek ini menggabungkan dua mode dalam satu palet dan satu keluarga huruf:
    - *Ide inti*: Produk menunjukkan cara kerjanya langsung di halaman depan melalui fragmen antarmuka interaktif (`data-ui`) berskala nyata, bukan kolase gambar pasif atau klaim pemasaran kosong.
    - *Inspirasi struktur*: Header bersih, hero terpusat dengan CTA jelas + pratinjau aplikasi interaktif di bawahnya, diikuti daftar kemampuan interaktif, simulasi 4 tahap Stock Opname berbasis slider, tanya jawab berindeks, dan langkah awal langsung ke akun — dengan identitas visual Stockly sendiri (merah crimson + batu hangat), **tanpa** palet biru-kuning maupun elemen dekoratif kloningan.
 2. **Layar Aplikasi (`Beranda`, `Data Barang`, `Stock Opname`, `Laporan`, `Profil Toko`, `Kritik & Saran`, `Admin`, `Pengaturan`)** — Mode **App Screen (`framed-sheet`)**:
-   - *Ide inti*: Chrome aplikasi membentuk bingkai huruf **L** gelap kontras tinggi (**Obsidian Ink `#14161a`**) yang menyatukan sidebar dan topbar **tanpa garis pemisah di antara keduanya**. Area kerja utama duduk di atas lembar mist lembut (`#f1f3f6`) dengan jarak `8px` dari tepi kanan dan bawah, sudut `16px`, tepi `1px solid #262932`, sehingga setiap kartu putih (`#ffffff`) dan KPI berwarna semantik tampil menonjol **tanpa bayangan**.
-3. **Bab Warna Halaman Publik (*Colour Fields* — Tanpa Kesan Bendera Merah-Putih):**
-   - **Logo Merek**: Kubus merah `#dc2626` dengan ikon kubus putih dipertahankan konsisten di header publik, modal akun, dan sidebar aplikasi.
-   - **Hero (`#preview`)**: Latar **Obsidian Ink (`#14161a`)** yang tegas dengan tipografi putih dan tombol merah Stockly, membelah ke latar **Cool Steel Mist (`#e8ebf0`)** di bawah fragmen pratinjau aplikasi.
-   - **Kemampuan (`#kemampuan`)**: Latar **Cool Steel Mist (`#e8ebf0`)** dengan sorotan merah Stockly `#dc2626` saat baris dipilih.
-   - **Alur Opname (`#alur-opname`)**: Latar **Warehouse Teal (`#134e4a`)** dengan teks putih-mint dan kartu pratinjau putih.
-   - **Tanya Jawab (`#tanya-jawab`)**: Latar **Warm Pearl (`#f0efec`)** dengan panel jawaban putih.
-   - **CTA & Footer**: Latar **Obsidian Ink (`#14161a`)** dengan ubin aksen **Warehouse Teal (`#0f766e`)**.
+   - *Ide inti*: Chrome aplikasi membentuk bingkai huruf **L** terang yang sejuk (**Cool Slate Frame `#e4eaf2`**) yang menyatukan sidebar dan topbar **tanpa garis pemisah di antara keduanya**. Area kerja utama duduk di atas lembar terang lembut (`#f7f9fc`) dengan jarak `8px` dari tepi kanan dan bawah, sudut `16px`, tepi `1px solid #d7dfe9`, sehingga setiap kartu putih (`#ffffff`) dan KPI berwarna semantik tampil jelas **tanpa bayangan**.
+3. **Bab Warna Halaman Publik (*Light Colour Fields* — Cerah, Bukan Merah-Putih, Tanpa Latar Gelap):**
+   - **Logo Merek**: Kubus merah `#dc2626` dengan ikon kubus putih dan teks gelap `#0f172a` dipertahankan konsisten di header publik, modal akun, dan sidebar aplikasi.
+   - **Hero (`#preview`)**: Latar **Cool Ice Slate (`#eef2f7`)** dengan tipografi gelap `#0f172a` dan tombol aksi merah Stockly `#dc2626`, membelah ke latar **Soft Mint Mist (`#e4efe9`)** di bawah fragmen pratinjau aplikasi yang terang.
+   - **Kemampuan (`#kemampuan`)**: Latar putih bersih (`#ffffff`) dengan sorotan **Warehouse Teal (`#0f766e`)** saat baris dipilih.
+   - **Alur Opname (`#alur-opname`)**: Latar **Soft Sky Mist (`#dce8f5`)** yang cerah dengan kartu pratinjau putih.
+   - **Tanya Jawab (`#tanya-jawab`)**: Latar **Soft Mint Sage (`#e6f0ec`)** dengan panel jawaban putih tanpa titik bulat dekoratif.
+   - **CTA & Footer**: Latar terang **Slate Mist (`#e4e7ed`)** dengan ubin aksen **Warehouse Teal (`#0f766e`)**.
 
 ---
 
@@ -29,21 +29,22 @@ Warna dikunci agar merek tetap dikenali sebagai **Stockly** sambil menjaga area 
 
 | Token | Nilai Hex | Peran |
 | --- | --- | --- |
-| `--chrome` | `#14161a` | Bingkai L-frame sidebar/topbar & latar pembuka hero |
-| `--teal-field` | `#134e4a` | Bidang warna bab Alur Opname (Warehouse Teal) |
-| `--mist-field` | `#e8ebf0` | Latar Cool Steel Mist pada bab Kemampuan |
-| `--pearl-field` | `#f0efec` | Latar Warm Pearl pada bab Tanya Jawab |
-| `--sheet-bg` | `#f1f3f6` | Dasar lembar kerja aplikasi agar kartu putih menonjol |
-| `--ground` | `#f4f5f7` | Latar permukaan lembut di dalam komponen |
+| `--chrome` | `#e4eaf2` | Bingkai L-frame sidebar & topbar aplikasi (terang) |
+| `--hero-field` | `#eef2f7` | Latar pembuka hero & footer luar |
+| `--sky-field` | `#dce8f5` | Bidang warna bab Alur Opname (Sky Mist) |
+| `--mint-field` | `#e6f0ec` | Latar Soft Mint Sage pada bab Tanya Jawab |
+| `--teal-accent` | `#0f766e` | Sorotan fitur aktif & ubin CTA footer |
+| `--sheet-bg` | `#f7f9fc` | Dasar lembar kerja aplikasi agar kartu putih menonjol |
+| `--ground` | `#eef2f7` | Latar permukaan lembut di dalam komponen |
 | `--surface` | `#ffffff` | Kartu, panel datar, & kotak dialog |
-| `--raised` | `#eceef1` | Bidang interaktif sekunder |
+| `--raised` | `#e6ecf3` | Bidang interaktif sekunder |
 | `--active` | `#fef2f2` | Tint peringatan & aksi merah |
-| `--border` | `#e2e5ec` | Garis tepi panel dan input |
-| `--rule` | `#eef0f4` | Pemisah baris tabel horizontal |
-| `--control` | `#cfd4de` | Garis tombol sekunder & input interaktif |
-| `--text` | `#141413` | Teks utama, angka KPI, judul halaman |
-| `--muted` | `#52565e` | Teks pendukung, label tabel, subjudul |
-| `--faint` | `#6c7079` | Metadata, satuan angka, placeholder |
+| `--border` | `#d8e0eb` | Garis tepi panel dan input |
+| `--rule` | `#edf1f7` | Pemisah baris tabel horizontal |
+| `--control` | `#c7d2e0` | Garis tombol sekunder & input interaktif |
+| `--text` | `#0f172a` | Teks utama, angka KPI, judul halaman |
+| `--muted` | `#475569` | Teks pendukung, label tabel, subjudul |
+| `--faint` | `#64748b` | Metadata, satuan angka, placeholder |
 | `--accent` | `#dc2626` | Logo kubus Stockly, tombol aksi utama, status kritis |
 | `--accent-hover` | `#a61616` | Kondisi hover tombol utama |
 | `--accent-soft` | `#fef2f2` | Tint lembut untuk sorotan merek & peringatan stok |
@@ -74,9 +75,9 @@ Warna dikunci agar merek tetap dikenali sebagai **Stockly** sambil menjaga area 
 ## 4. Layout & Komponen
 
 * **Shell Desktop (`>= 960px`):**
-  * Sidebar kiri lebar `232px` dengan latar `--chrome` (`#17181c`), tanpa border kanan.
-  * Topbar tinggi `52px` di atas `--chrome` (`#17181c`), tanpa border bawah.
-  * `.main-sheet` membungkus konten halaman dengan `background: var(--surface)`, `border: 1px solid #2b2d34`, `border-radius: 16px`, `margin: 0 8px 8px 0`, `padding: 24px`, tanpa bayangan.
+  * Sidebar kiri lebar `232px` dengan latar `--chrome` (`#e4eaf2`), tanpa border kanan.
+  * Topbar tinggi `52px` di atas `--chrome` (`#e4eaf2`), tanpa border bawah.
+  * `.main-sheet` membungkus konten halaman dengan `background: var(--sheet-bg)`, `border: 1px solid var(--border)`, `border-radius: 16px`, `margin: 0 8px 8px 0`, `padding: 24px`, tanpa bayangan.
 * **Shell Mobile (`<= 959px`):**
   * L-frame menyatu menjadi kanvas putih penuh dengan topbar `52px` dan navigasi bawah datar (`1px solid var(--border)`, tanpa *backdrop-filter blur*).
 * **Strip KPI (Beranda & Laporan):**

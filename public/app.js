@@ -1986,8 +1986,8 @@ function openAccountSwitcherModal() {
               ${current.storeName ? `<span class="block text-xs text-gray-600 font-medium truncate mt-0.5">${esc(current.storeName)}</span>` : ''}
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 shrink-0 inline-flex items-center gap-1.5 border border-green-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span> Aktif
+          <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-green-100 text-green-800 shrink-0 border border-green-200">
+            Aktif
           </span>
         </div>
       </div>
@@ -2802,7 +2802,6 @@ function initLandingPage() {
     if (!list) return;
     list.innerHTML = faqs.map((item, i) => `
       <button type="button" class="faq-q-btn ${i === activeFaqIdx ? 'active' : ''}" data-faq-idx="${i}">
-        <span class="faq-dot"></span>
         <span>${esc(item.q)}</span>
       </button>
     `).join('');

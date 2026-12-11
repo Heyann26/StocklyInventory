@@ -1,29 +1,28 @@
 /* StocklyInventory Design System — Lihat DESIGN.md */
 :root {
-  --chrome: #14161a;
-  --chrome-hover: #21242b;
-  --chrome-border: #282c34;
-  --teal-field: #134e4a;
+  --chrome: #e4eaf2;
+  --chrome-hover: #d8e0eb;
+  --chrome-border: #ced7e4;
+  --hero-field: #eef2f7;
+  --sky-field: #dce8f5;
+  --mint-field: #e6f0ec;
   --teal-accent: #0f766e;
   --teal-accent-hover: #115e59;
-  --teal-ink-muted: #ccfbf1;
-  --mist-field: #e8ebf0;
-  --pearl-field: #f0efec;
-  --sheet-bg: #f1f3f6;
-  --ground: #f4f5f7;
+  --sheet-bg: #f7f9fc;
+  --ground: #eef2f7;
   --surface: #ffffff;
-  --raised: #eceef1;
+  --raised: #e6ecf3;
   --active: #fef2f2;
-  --border: #e2e5ec;
-  --rule: #eef0f4;
-  --control: #cfd4de;
-  --ink: #141413;
-  --muted: #52565e;
-  --faint: #6c7079;
+  --border: #d8e0eb;
+  --rule: #edf1f7;
+  --control: #c7d2e0;
+  --ink: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
   --primary: #dc2626;
   --primary-hover: #b91c1c;
   --primary-light: #fef2f2;
-  --primary-ink: #7f1d1d;
+  --primary-ink: #991b1b;
   --positive: #1f7a4c;
   --positive-bg: #dcfce7;
   --positive-ink: #14532d;
@@ -117,9 +116,9 @@ svg {
   padding: 0 24px;
 }
 
-/* Top Navigation Bar (Obsidian — Logo Kubus Merah Tetap Asli) */
+/* Top Navigation Bar (Cerah, Logo Kubus Merah Asli) */
 .landing-nav {
-  background: var(--chrome);
+  background: var(--hero-field);
   position: relative;
   z-index: 30;
 }
@@ -135,7 +134,7 @@ svg {
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: #ffffff;
+  color: var(--ink);
 }
 .landing-brand .brand-mark {
   background: var(--primary);
@@ -145,10 +144,10 @@ svg {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #ffffff;
+  color: var(--ink);
 }
 .landing-brand-text span {
-  color: #f87171;
+  color: var(--primary);
 }
 .landing-links {
   display: flex;
@@ -157,13 +156,13 @@ svg {
 }
 .landing-links a {
   text-decoration: none;
-  color: #cbd5e1;
+  color: var(--muted);
   font-size: 15px;
   font-weight: 500;
   transition: color 150ms ease;
 }
 .landing-links a:hover {
-  color: #ffffff;
+  color: var(--ink);
 }
 .landing-nav-actions {
   display: flex;
@@ -194,18 +193,6 @@ svg {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
 }
-.landing-nav .btn-solid,
-.landing-hero .btn-solid {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
-}
-.landing-nav .btn-solid:hover,
-.landing-hero .btn-solid:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
-  color: #ffffff;
-}
 .btn-solid:active,
 .btn-outline:active {
   transform: translateY(1px);
@@ -219,17 +206,6 @@ svg {
   background: var(--ground);
   border-color: var(--muted);
 }
-.landing-nav .btn-outline,
-.landing-hero .btn-outline {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-}
-.landing-nav .btn-outline:hover,
-.landing-hero .btn-outline:hover {
-  background: var(--chrome-hover);
-  border-color: #ffffff;
-}
 .btn-solid.lg,
 .btn-outline.lg {
   height: 46px;
@@ -241,12 +217,12 @@ svg {
   height: 44px;
 }
 
-/* Hero Section — Obsidian Ink Membelah ke Cool Steel Mist */
+/* Hero Section — Cool Ice Slate Membelah ke Soft Mint */
 .landing-hero {
   position: relative;
   padding: 52px 0 64px;
-  background: var(--chrome);
-  color: #ffffff;
+  background: var(--hero-field);
+  color: var(--ink);
 }
 .landing-hero::after {
   content: "";
@@ -255,7 +231,7 @@ svg {
   right: 0;
   bottom: 0;
   height: 220px;
-  background: var(--mist-field);
+  background: var(--surface);
   z-index: 0;
 }
 .landing-hero > .landing-container {
@@ -273,7 +249,7 @@ svg {
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.03em;
-  color: #ffffff;
+  color: var(--ink);
 }
 .landing-h1 .reveal-line {
   display: block;
@@ -283,7 +259,7 @@ svg {
   max-width: 56ch;
   font-size: 17px;
   line-height: 1.55;
-  color: #d1d5db;
+  color: var(--muted);
 }
 .landing-cta-row {
   display: flex;
@@ -303,7 +279,7 @@ svg {
   gap: 24px;
   flex-wrap: wrap;
   font-size: 14px;
-  color: #e5e7eb;
+  color: var(--muted);
 }
 .landing-checks li {
   display: inline-flex;
@@ -313,7 +289,7 @@ svg {
 .landing-checks svg {
   width: 16px;
   height: 16px;
-  color: #34d399;
+  color: var(--teal-accent);
 }
 
 /* Motion Reveal */
@@ -340,7 +316,7 @@ svg {
   transform: translateY(0);
 }
 
-/* Live Interactive Product Stage (data-ui — Obsidian Chrome + White Sheet) */
+/* Live Interactive Product Stage (data-ui — Bright Cool Slate L-Frame + Layered Sheet) */
 .landing-stage {
   background: var(--chrome);
   border: 1px solid var(--chrome-border);
@@ -366,14 +342,7 @@ svg {
   gap: 8px;
   padding: 6px 10px 14px;
   font-size: 14px;
-  color: #ffffff;
-}
-.demo-dot-mark {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--primary);
-  flex-shrink: 0;
+  color: var(--ink);
 }
 .demo-nav-btn {
   text-align: left;
@@ -381,18 +350,18 @@ svg {
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #a1a1aa;
+  color: var(--muted);
   font-size: 14px;
   font-weight: 500;
   transition: background-color 140ms ease, color 140ms ease;
 }
 .demo-nav-btn:hover {
   background: var(--chrome-hover);
-  color: #ffffff;
+  color: var(--ink);
 }
 .demo-nav-btn.active {
-  background: #2f1419;
-  color: #fecaca;
+  background: var(--surface);
+  color: var(--primary-ink);
   font-weight: 600;
 }
 .demo-sidebar-note {
@@ -400,20 +369,20 @@ svg {
   padding: 12px;
   border: 1px solid var(--chrome-border);
   border-radius: 8px;
-  background: var(--chrome-hover);
+  background: var(--surface);
 }
 .demo-sidebar-note span {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--ink);
   margin-bottom: 4px;
 }
 .demo-sidebar-note p {
   margin: 0;
   font-size: 13px;
   line-height: 1.4;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 
 .demo-sheet {
@@ -601,40 +570,40 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-/* Landing Sections (Multi-Chapter Colour Fields) */
+/* Landing Sections (Bright Multi-Chapter Pastel/Cool Fields) */
 .landing-section {
   padding: 88px 0;
   background: var(--surface);
 }
 .landing-section.bg-mist {
-  background: var(--mist-field);
+  background: var(--surface);
 }
 .landing-section.bg-mist .cmd-search-wrap {
-  background: var(--surface);
+  background: var(--ground);
 }
 .landing-section.bg-mist .cmd-item:hover {
-  background: var(--surface);
+  background: var(--ground);
 }
 .landing-section.bg-tint {
-  background: var(--teal-field);
-  color: #ffffff;
+  background: var(--sky-field);
+  color: var(--ink);
 }
 .landing-section.bg-tint .stages-copy h2 {
-  color: #ffffff;
+  color: var(--ink);
 }
 .landing-section.bg-tint .stages-copy p {
-  color: var(--teal-ink-muted);
+  color: var(--muted);
 }
 .landing-section.bg-tint .stage-slider-box {
   background: var(--surface);
   color: var(--ink);
 }
 .landing-section.bg-tint .stage-labels button.active {
-  background: #ccfbf1;
-  color: var(--teal-field);
+  background: var(--sky-field);
+  color: var(--ink);
 }
 .landing-section.bg-pearl {
-  background: var(--pearl-field);
+  background: var(--mint-field);
 }
 .landing-section.bg-pearl .faq-q-btn:hover,
 .landing-section.bg-pearl .faq-q-btn.active,
@@ -704,7 +673,7 @@ svg {
   background: var(--ground);
 }
 .cmd-item.selected {
-  background: var(--teal-field);
+  background: var(--teal-accent);
   color: #ffffff;
 }
 .cmd-item-head {
@@ -862,51 +831,41 @@ svg {
 }
 .faq-q-btn {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
   text-align: left;
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 0;
+  border-left: 3px solid transparent;
   border-radius: 8px;
   background: transparent;
   font-size: 16px;
   font-weight: 500;
   color: var(--muted);
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 .faq-q-btn:hover {
   background: var(--ground);
   color: var(--ink);
 }
 .faq-q-btn.active {
-  background: var(--ground);
+  background: var(--surface);
+  border-left-color: var(--teal-accent);
   color: var(--ink);
   font-weight: 600;
-}
-.faq-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--control);
-  margin-top: 8px;
-  flex-shrink: 0;
-}
-.faq-q-btn.active .faq-dot {
-  background: var(--primary);
 }
 .faq-answer-pane {
   position: sticky;
   top: 96px;
   padding: 28px;
-  background: var(--ground);
+  background: var(--surface);
   border-radius: 12px;
 }
 .faq-answer-pane h3 {
   margin: 0 0 14px;
   font-size: 16px;
   font-weight: 600;
-  color: var(--primary-ink);
+  color: var(--teal-accent);
 }
 .faq-answer-pane p {
   margin: 0;
@@ -916,11 +875,11 @@ svg {
   color: var(--ink);
 }
 
-/* CTA Contrast Band */
+/* CTA Section (Light Slate Band — Tidak Gelap) */
 .landing-cta-band {
   padding: 84px 0;
-  background: var(--ink);
-  color: #ffffff;
+  background: var(--sky-field);
+  color: var(--ink);
 }
 .cta-split {
   display: grid;
@@ -934,12 +893,12 @@ svg {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.025em;
-  color: #ffffff;
+  color: var(--ink);
 }
 .cta-copy p {
   margin: 0;
   font-size: 17px;
-  color: #d6d3cd;
+  color: var(--muted);
   max-width: 44ch;
 }
 .cta-dialog {
@@ -999,10 +958,10 @@ svg {
   background: var(--surface);
 }
 
-/* Footer Tiles */
+/* Footer Tiles (Bright Slate & Crisp White Tiles) */
 .landing-footer {
   padding: 24px 0 36px;
-  background: var(--chrome);
+  background: var(--hero-field);
 }
 .footer-grid {
   display: grid;
@@ -1010,7 +969,7 @@ svg {
   gap: 8px;
 }
 .footer-tile {
-  background: #202228;
+  background: var(--surface);
   border-radius: 12px;
   padding: 20px;
   display: flex;
@@ -1018,7 +977,7 @@ svg {
   justify-content: flex-start;
   gap: 10px;
   word-break: break-word;
-  color: #e4e4e7;
+  color: var(--ink);
 }
 .footer-tile.span-4 { grid-column: span 4; }
 .footer-tile.span-3 { grid-column: span 3; }
@@ -1026,25 +985,25 @@ svg {
 .footer-statement {
   margin: 0;
   font-size: 15px;
-  color: #ffffff;
+  color: var(--ink);
   line-height: 1.45;
 }
 .footer-meta {
   font-size: 13px;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 .footer-col-title {
   font-size: 14px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--ink);
 }
 .footer-tile a {
   text-decoration: none;
-  color: #d4d4d8;
+  color: var(--muted);
   font-size: 14px;
 }
 .footer-tile a:hover {
-  color: #ffffff;
+  color: var(--ink);
 }
 .footer-accent-tile {
   background: var(--teal-accent);
@@ -1130,7 +1089,7 @@ svg {
 }
 
 /* ========================================================
-   2. AUTHENTICATED APP SHELL — Obsidian L-Frame + White Sheet
+   2. AUTHENTICATED APP SHELL — Bright Cool Slate L-Frame + Layered Sheet
    ======================================================== */
 .sidebar {
   position: fixed;
@@ -1150,7 +1109,7 @@ svg {
   align-items: center;
   gap: 10px;
   margin: 0 6px 18px;
-  color: #ffffff;
+  color: var(--ink);
   text-decoration: none;
   font-weight: 700;
   font-size: 17px;
@@ -1159,16 +1118,16 @@ svg {
 .brand-name {
   font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--ink);
   line-height: 1.1;
 }
 .brand-accent-dot {
-  color: #f87171;
+  color: var(--primary);
 }
 .brand-sub {
   font-size: 12px;
   font-weight: 500;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 .brand-mark {
   width: 32px;
@@ -1185,14 +1144,14 @@ svg {
 .nav-label {
   font-size: 12px;
   font-weight: 500;
-  color: #71717a;
+  color: var(--faint);
   margin: 14px 10px 6px;
 }
 .nav { display: grid; gap: 2px; }
 .nav-link {
   position: relative;
   text-decoration: none;
-  color: #a1a1aa;
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1203,18 +1162,18 @@ svg {
   font-weight: 500;
   transition: background-color 140ms ease, color 140ms ease;
 }
-.nav-link svg { width: 16px; height: 16px; color: #71717a; flex-shrink: 0; }
+.nav-link svg { width: 16px; height: 16px; color: var(--faint); flex-shrink: 0; }
 .nav-link:hover {
   background: var(--chrome-hover);
-  color: #ffffff;
+  color: var(--ink);
 }
-.nav-link:hover svg { color: #ffffff; }
+.nav-link:hover svg { color: var(--ink); }
 .nav-link.active {
-  background: #2f1419;
-  color: #fecaca;
+  background: var(--surface);
+  color: var(--primary-ink);
   font-weight: 600;
 }
-.nav-link.active svg { color: #f87171; }
+.nav-link.active svg { color: var(--primary); }
 .nav-count {
   margin-left: auto;
   min-width: 20px;
@@ -1223,8 +1182,8 @@ svg {
   border-radius: 5px;
   display: grid;
   place-items: center;
-  background: #27272a;
-  color: #d4d4d8;
+  background: var(--chrome-hover);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1234,7 +1193,7 @@ svg {
   color: #ffffff;
 }
 
-/* Main L-Frame + Layered Mist Work Sheet (Agar kartu putih & KPI menonjol) */
+/* Main L-Frame + Layered Mist Work Sheet (Terang, Kartu & KPI Berwarna Menonjol) */
 .main {
   margin-left: 232px;
   padding: 0 8px 8px 0;
@@ -1248,13 +1207,13 @@ svg {
   justify-content: space-between;
   background: var(--chrome);
   padding: 0 20px;
-  color: #ffffff;
+  color: var(--ink);
 }
 .topbar #breadcrumb {
-  color: #f4f4f5 !important;
+  color: var(--ink) !important;
 }
 .topbar .mobile-brand-title {
-  color: #ffffff !important;
+  color: var(--ink) !important;
 }
 .main-sheet {
   background: var(--sheet-bg);
@@ -1268,11 +1227,11 @@ svg {
   border: 0;
   background: transparent;
   position: relative;
-  color: #d4d4d8;
+  color: var(--muted);
   padding: 6px;
   border-radius: 6px;
 }
-.icon-button:hover { background: var(--chrome-hover); color: #ffffff; }
+.icon-button:hover { background: var(--chrome-hover); color: var(--ink); }
 .notification i {
   display: none;
   position: absolute;
@@ -1280,7 +1239,7 @@ svg {
   top: 5px;
   width: 7px;
   height: 7px;
-  background: #f87171;
+  background: var(--primary);
   border-radius: 50%;
   border: 1px solid var(--chrome);
 }
@@ -1291,14 +1250,14 @@ svg {
   align-items: center;
   gap: 8px;
   padding: 3px 10px 3px 4px;
-  background: var(--chrome-hover);
+  background: var(--surface);
   border: 1px solid var(--chrome-border);
   border-radius: 9999px;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 .account-pill-btn:hover {
-  background: #2e313a;
-  border-color: #3f4350;
+  background: var(--ground);
+  border-color: var(--control);
 }
 .account-pill-avatar {
   width: 26px;
@@ -1321,7 +1280,7 @@ svg {
 .account-pill-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--ink);
   max-width: 130px;
   white-space: nowrap;
   overflow: hidden;
@@ -1329,7 +1288,7 @@ svg {
 }
 .account-pill-role {
   font-size: 11px;
-  color: #a1a1aa;
+  color: var(--muted);
   text-transform: capitalize;
 }
 .mobile-menu { display: none; }
@@ -1458,8 +1417,8 @@ html[data-page-route="feedback"] .nav-link[data-page="feedback"],
 html[data-page-route="admin"] .nav-link[data-page="admin"],
 html[data-page-route="settings"] .nav-link[data-page="settings"],
 html[data-page-route="overview"] .nav-link[data-page="overview"] {
-  color: #fecaca !important;
-  background: #2f1419;
+  color: var(--primary-ink) !important;
+  background: var(--surface);
 }
 html[data-page-route="reports"] .bottom-nav-item[data-page="reports"],
 html[data-page-route="products"] .bottom-nav-item[data-page="products"],
@@ -1940,15 +1899,15 @@ main footer {
   .sidebar.open { transform: translateX(0); }
   .sidebar-close-btn {
     display: flex;
-    background: var(--chrome-hover);
+    background: var(--surface);
     border-color: var(--chrome-border);
-    color: #ffffff;
+    color: var(--ink);
   }
 
   .main {
     margin-left: 0;
     padding: 0 0 calc(72px + env(safe-area-inset-bottom, 0px));
-    background: var(--surface);
+    background: var(--sheet-bg);
   }
   .topbar {
     background: var(--chrome);
@@ -1966,7 +1925,7 @@ main footer {
     border-radius: 6px;
     border: 0;
     background: transparent;
-    color: #ffffff;
+    color: var(--ink);
   }
   .main-sheet {
     border: 0;
