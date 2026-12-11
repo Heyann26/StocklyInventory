@@ -60,9 +60,7 @@ async function api(url, options = {}) {
         localStorage.removeItem('stokly_token');
         localStorage.removeItem('stokly_user');
         currentUser = null;
-        document.body.classList.add('auth-required');
-        if ($('#authScreen')) $('#authScreen').hidden = false;
-        if ($('#bottomNav')) $('#bottomNav').hidden = true;
+        showAuth();
         showAuthMessage('Sesi Anda berakhir. Silakan masuk kembali.');
       }
     }
@@ -1960,9 +1958,13 @@ function setAuthMode(mode) {
 }
 
 function showAuth() {
+  document.documentElement.classList.remove('has-session');
   document.body.classList.add('auth-required');
   if ($('#authScreen')) $('#authScreen').hidden = false;
   if ($('#bottomNav')) $('#bottomNav').hidden = true;
+  closeAuthModal();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  resetLandingMotion();
 }
 
 // Single-Account Menu Modal (Profil Toko & Keluar dari Akun)
@@ -2026,8 +2028,10 @@ async function enterApp(user, shouldRefresh = true) {
   localStorage.setItem('stokly_user', JSON.stringify(user));
   const isAdmin = user.role?.toLowerCase() === 'admin';
   document.body.classList.remove('auth-required');
+  closeAuthModal();
   if ($('#authScreen')) $('#authScreen').hidden = true;
   if ($('#bottomNav')) $('#bottomNav').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'instant' });
   const initials = (user.name || 'A').split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   if ($('#topPillAvatar')) $('#topPillAvatar').textContent = initials;
   if ($('#topPillName')) $('#topPillName').textContent = user.name || 'Akun';
@@ -2276,22 +2280,17 @@ async function logout(event) {
     localStorage.removeItem('stokly_token');
     localStorage.removeItem('stokly_user');
     currentUser = null;
-    document.documentElement.classList.remove('has-session');
-    document.body.classList.add('auth-required');
-    if ($('#authScreen')) $('#authScreen').hidden = false;
-    if ($('#bottomNav')) $('#bottomNav').hidden = true;
     history.pushState(null, '', '/');
+    showAuth();
     setAuthMode('login');
     toast('Anda sudah keluar.');
   } catch (error) {
     localStorage.removeItem('stokly_token');
     localStorage.removeItem('stokly_user');
     currentUser = null;
-    document.documentElement.classList.remove('has-session');
-    document.body.classList.add('auth-required');
-    if ($('#authScreen')) $('#authScreen').hidden = false;
-    if ($('#bottomNav')) $('#bottomNav').hidden = true;
     history.pushState(null, '', '/');
+    showAuth();
+    setAuthMode('login');
     toast(`Keluar: ${error.message}`);
   }
 }
@@ -2516,6 +2515,73 @@ function closeAuthModal() {
   if (!backdrop) return;
   backdrop.classList.remove('open');
   backdrop.hidden = true;
+}
+
+let landingRevealObserver = null;
+let landingRevealEls = [];
+
+function resetLandingMotion() {
+  const screen = $('#authScreen');
+  if (!screen || screen.hidden || !document.body.classList.contains('auth-required')) return;
+
+  if (landingRevealObserver) {
+    landingRevealObserver.disconnect();
+    landingRevealObserver = null;
+  }
+
+  const stageEl = $('.landing-stage');
+  if (stageEl) stageEl.style.transform = '';
+
+  // Re-trigger hero arrival animations cleanly
+  $$('.reveal-line, .reveal-up', screen).forEach(el => {
+    const cls = el.classList.contains('reveal-line') ? 'reveal-line' : 'reveal-up';
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  });
+
+  if (!landingRevealEls.length) {
+    const revealGroups = [
+      $$('.landing-checks li'),
+      $$('#kemampuan .section-intro, #kemampuan .cmd-search-wrap, #kemampuan .cmd-item'),
+      $$('#alur-opname .stages-copy, #alur-opname .stage-preview'),
+      $$('#tanya-jawab .faq-questions h2, #tanya-jawab .faq-q-btn, #tanya-jawab .faq-answer-pane'),
+      $$('.landing-cta-band .cta-copy, .landing-cta-band .cta-dialog'),
+      $$('.landing-footer .footer-tile')
+    ];
+    revealGroups.forEach(group => {
+      group.forEach((el, idx) => {
+        el.setAttribute('data-reveal', '');
+        el.style.setProperty('--stagger', String(Math.min(idx, 5)));
+        landingRevealEls.push(el);
+      });
+    });
+  }
+
+  landingRevealEls.forEach(el => el.classList.remove('is-visible'));
+  void screen.offsetHeight;
+
+  if ('IntersectionObserver' in window) {
+    landingRevealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          landingRevealObserver?.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.04 });
+
+    landingRevealEls.forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('is-visible');
+      } else {
+        landingRevealObserver.observe(el);
+      }
+    });
+  } else {
+    landingRevealEls.forEach(el => el.classList.add('is-visible'));
+  }
 }
 
 function initLandingPage() {
@@ -2817,42 +2883,7 @@ function initLandingPage() {
   renderFaqs();
 
   // 5. Choreographed Upward Scroll-Rise & Hero Stage Lift
-  const revealGroups = [
-    $$('.landing-checks li'),
-    $$('#kemampuan .section-intro, #kemampuan .cmd-search-wrap, #kemampuan .cmd-item'),
-    $$('#alur-opname .stages-copy, #alur-opname .stage-preview'),
-    $$('#tanya-jawab .faq-questions h2, #tanya-jawab .faq-q-btn, #tanya-jawab .faq-answer-pane'),
-    $$('.landing-cta-band .cta-copy, .landing-cta-band .cta-dialog'),
-    $$('.landing-footer .footer-tile')
-  ];
-  const revealEls = [];
-  revealGroups.forEach(group => {
-    group.forEach((el, idx) => {
-      el.setAttribute('data-reveal', '');
-      el.style.setProperty('--stagger', String(Math.min(idx, 5)));
-      revealEls.push(el);
-    });
-  });
-
-  if ('IntersectionObserver' in window) {
-    // Pastikan elemen di layar awal langsung tampak pada frame pertama
-    revealEls.forEach(el => {
-      if (el.getBoundingClientRect().top < window.innerHeight) {
-        el.classList.add('is-visible');
-      }
-    });
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          obs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.04 });
-    revealEls.forEach(el => obs.observe(el));
-  } else {
-    revealEls.forEach(el => el.classList.add('is-visible'));
-  }
+  resetLandingMotion();
 
   // Smooth subtle upward glide on the hero app stage when scrolling down
   const stageEl = $('.landing-stage');
