@@ -13,7 +13,6 @@ const timeAgo = value => {
   return `${d} hari lalu`;
 };
 const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const icons = ['☕','🍵','🍯','🥣','🥥','🍫','🥛','🌾','📦','🫙'];
 
 let dashboard = { products: [], sessions: [], activities: [], movements: [], approvals: [], locations: [], stats: {} };
 let toastTimer;
@@ -259,8 +258,8 @@ function renderExpiringSoon(products) {
     return `
       <div class="flex items-center justify-between p-2.5 bg-gray-50 border border-gray-100 rounded-lg hover:bg-gray-100/70 transition">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-8 h-8 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-base shrink-0">
-            ${icons[dashboard.products.indexOf(p) % icons.length] || '📦'}
+          <span class="w-8 h-8 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
           </span>
           <div class="truncate">
             <strong class="block text-xs font-semibold text-gray-900 truncate">${esc(p.name)}</strong>
@@ -328,9 +327,8 @@ function renderActivityAuditTrail() {
     const filter = btn.dataset.activityFilter;
     const isSelected = filter === currentActivityTab;
     btn.classList.toggle('bg-white', isSelected);
-    btn.classList.toggle('shadow-xs', isSelected);
     btn.classList.toggle('text-gray-900', isSelected);
-    btn.classList.toggle('font-bold', isSelected);
+    btn.classList.toggle('font-semibold', isSelected);
     btn.classList.toggle('text-gray-500', !isSelected);
   });
 
@@ -361,17 +359,17 @@ function renderActivityAuditTrail() {
   container.innerHTML = filteredActivities.slice(0, 20).map(a => {
     const isAudit = getActivityCategory(a) === 'audit';
     const badgeLabel = isAudit ? 'Audit' : 'Stok';
-    const badgeClass = isAudit ? 'bg-purple-50 text-purple-700 border-purple-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    const badgeClass = isAudit ? 'bg-stone-100 text-stone-800 border-stone-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
     const iconBadge = isAudit 
-      ? '<span class="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center text-[10px] shrink-0 mt-0.5 shadow-xs"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>'
-      : '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] shrink-0 mt-0.5 shadow-xs"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>';
+      ? '<span class="w-5 h-5 rounded-full bg-stone-800 text-white flex items-center justify-center text-xs shrink-0 mt-0.5"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>'
+      : '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>';
 
     return `
-      <div class="p-2.5 bg-gray-50/70 hover:bg-gray-50 rounded-lg border border-gray-100 transition flex items-start gap-2.5 text-left">
+      <div class="p-2.5 bg-stone-50 hover:bg-stone-100 rounded-lg border border-stone-200 transition flex items-start gap-2.5 text-left">
         ${iconBadge}
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2 mb-0.5">
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeClass} uppercase tracking-wider">${badgeLabel}</span>
+            <span class="text-xs font-semibold px-1.5 py-0.5 rounded border ${badgeClass}">${badgeLabel}</span>
             <span class="text-[10px] text-gray-400 shrink-0 font-medium">${timeAgo(a.time)}</span>
           </div>
           <p class="text-xs font-medium text-gray-900 leading-snug break-words">${esc(a.text)}</p>
@@ -647,14 +645,14 @@ function openBarcodeScannerModal() {
       <div class="flex flex-col gap-3">
         <div class="relative bg-gray-900 rounded-xl p-4 text-center text-white flex flex-col items-center justify-center min-h-[190px] overflow-hidden">
           <video id="barcodeVideo" class="absolute inset-0 w-full h-full object-cover hidden" playsinline autoplay muted></video>
-          <div id="viewfinderScanline" class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500 animate-pulse shadow-md shadow-rose-500 z-10 pointer-events-none"></div>
+          <div id="viewfinderScanline" class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-red-600 z-10 pointer-events-none"></div>
           <div id="viewfinderPlaceholder" class="relative z-10 flex flex-col items-center justify-center">
             <svg class="w-12 h-12 text-gray-500 mb-2 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
             <span class="text-xs font-semibold text-gray-300">Pemindai Siap</span>
-            <span class="text-[10px] text-gray-400">Pindai barcode kemasan atau ketik kode barang</span>
+            <span class="text-xs text-gray-400">Pindai barcode kemasan atau ketik kode barang</span>
           </div>
-          <button type="button" id="btnToggleCamera" class="relative z-20 mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-[11px] font-semibold rounded-lg transition">
-            📷 Aktifkan Kamera
+          <button type="button" id="btnToggleCamera" class="relative z-20 mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold rounded-lg transition">
+            Aktifkan Kamera
           </button>
         </div>
         <div class="flex gap-2">
@@ -682,7 +680,7 @@ function openBarcodeScannerModal() {
     stopCameraScanner();
     video?.classList.add('hidden');
     placeholder?.classList.remove('hidden');
-    if (btnToggleCam) btnToggleCam.innerHTML = '📷 Aktifkan Kamera';
+    if (btnToggleCam) btnToggleCam.textContent = 'Aktifkan Kamera';
   };
 
   btnToggleCam?.addEventListener('click', async () => {
@@ -692,7 +690,7 @@ function openBarcodeScannerModal() {
     }
     try {
       placeholder?.classList.add('hidden');
-      btnToggleCam.innerHTML = '⏹ Matikan Kamera';
+      btnToggleCam.textContent = 'Matikan Kamera';
       await startCameraBarcodeDetector(video, code => {
         if (input) input.value = code;
         stopUiCamera();
@@ -762,11 +760,11 @@ function openProductForm(product = null, prefillSku = '') {
           <label>Kode Barang / Barcode *</label>
           <div class="flex gap-2">
             <input id="productSkuInput" name="sku" value="${esc(p.sku)}" required placeholder="Scan atau ketik kode barcode / kode barang" class="flex-1">
-            <button type="button" id="btnScanSkuInline" class="button secondary px-3 text-xs font-semibold shrink-0" title="Scan barcode produk pakai kamera">📷 Scan</button>
+            <button type="button" id="btnScanSkuInline" class="button secondary px-3 text-xs font-semibold shrink-0" title="Scan barcode produk pakai kamera">Scan</button>
           </div>
           <div id="inlineSkuScannerWrap" class="hidden mt-2 relative bg-gray-900 rounded-lg overflow-hidden h-36 flex items-center justify-center">
             <video id="inlineSkuVideo" class="w-full h-full object-cover" playsinline autoplay muted></video>
-            <div class="absolute inset-x-6 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500 animate-pulse pointer-events-none"></div>
+            <div class="absolute inset-x-6 top-1/2 -translate-y-1/2 h-0.5 bg-red-600 pointer-events-none"></div>
           </div>
         </div>
         <div class="form-field full"><label>Nama produk *</label><input id="productNameInput" name="name" value="${esc(p.name)}" required placeholder="Contoh: Kopi Arabika Gayo 250g"></div>
@@ -791,7 +789,7 @@ function openProductForm(product = null, prefillSku = '') {
   const stopInlineScan = () => {
     stopCameraScanner();
     scanWrap?.classList.add('hidden');
-    if (btnScanInline) btnScanInline.textContent = '📷 Scan';
+    if (btnScanInline) btnScanInline.textContent = 'Scan';
   };
 
   btnScanInline?.addEventListener('click', async () => {
@@ -801,7 +799,7 @@ function openProductForm(product = null, prefillSku = '') {
     }
     try {
       scanWrap?.classList.remove('hidden');
-      btnScanInline.textContent = '⏹ Tutup';
+      btnScanInline.textContent = 'Tutup';
       await startCameraBarcodeDetector(scanVideo, code => {
         if (skuInput) skuInput.value = code;
         stopInlineScan();
@@ -915,15 +913,14 @@ function openResetDataModal() {
     'Pilih data yang ingin Anda kosongkan. Tindakan ini aman dan hanya berdampak pada akun Anda.',
     `
       <div class="flex flex-col gap-3">
-        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-start gap-2">
-          <span class="text-base leading-none">⚠️</span>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-start gap-2">
           <div>
             <strong>Perhatian:</strong> Data yang direset tidak dapat dipulihkan kembali. Operasi ini terisolasi khusus untuk akun Anda dan tidak mempengaruhi data pengguna lain.
           </div>
         </div>
 
         <div class="space-y-2">
-          <span class="block text-xs font-bold text-gray-700 uppercase tracking-wide">Pilih Cakupan Reset:</span>
+          <span class="block text-xs font-semibold text-gray-800">Pilih Cakupan Reset:</span>
           
           <label class="flex items-start gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:border-brand-500 cursor-pointer transition">
             <input type="radio" name="resetScope" value="activities" checked class="mt-1 text-brand-600 focus:ring-brand-500">
@@ -962,7 +959,7 @@ function openResetDataModal() {
           <label class="block text-xs font-medium text-gray-700 mb-1">
             Ketik kata <strong class="text-rose-600 font-bold tracking-wider">RESET</strong> di bawah untuk mengonfirmasi:
           </label>
-          <input type="text" id="resetConfirmInput" placeholder="Ketik RESET" autocomplete="off" class="w-full h-10 px-3 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-rose-500 uppercase font-mono font-bold">
+          <input type="text" id="resetConfirmInput" placeholder="Ketik RESET" autocomplete="off" class="w-full h-10 px-3 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-red-600 uppercase font-semibold">
         </div>
       </div>
     `,
@@ -1276,8 +1273,8 @@ function openBarcodeLabelModal(product) {
               <option value="12">12 Label (1 Lembar)</option>
             </select>
           </div>
-          <button type="button" id="btnPrintBarcodeLabels" class="button primary px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
-            🖨 Cetak Label
+          <button type="button" id="btnPrintBarcodeLabels" class="button primary px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5">
+            Cetak Label
           </button>
         </div>
 
@@ -1302,7 +1299,7 @@ function openBarcodeLabelModal(product) {
     const priceFormatted = product.cost ? money(product.cost) : '';
 
     const barcodeSvg = generateCode128Svg(sku, size === 'large' ? 52 : 40, size === 'large' ? 2 : 1.6);
-    const qrSvg = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(sku)}" alt="QR" width="84" height="84" class="mx-auto my-1" onerror="this.outerHTML='<div class=\\'font-mono text-xs font-bold p-2\\'>${esc(sku)}</div>'">`;
+    const qrSvg = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(sku)}" alt="QR" width="84" height="84" class="mx-auto my-1" onerror="this.outerHTML='<code class=\\'sku text-xs font-bold p-2\\'>${esc(sku)}</code>'">`;
 
     const codeHtml = type === 'barcode' ? barcodeSvg : qrSvg;
 
@@ -1346,8 +1343,8 @@ function openImportCsvModal() {
             <strong class="text-blue-900 block font-bold">Langkah 1: Gunakan Template CSV Resmi</strong>
             <span class="text-blue-700 text-[11px]">Unduh contoh format CSV yang sudah disesuaikan dengan kolom Stockly.</span>
           </div>
-          <button type="button" id="btnDownloadCsvTemplate" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded shadow-xs shrink-0 transition">
-            📥 Unduh Template CSV
+          <button type="button" id="btnDownloadCsvTemplate" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded shrink-0 transition">
+            Unduh Template CSV
           </button>
         </div>
 
@@ -1432,7 +1429,7 @@ function openImportCsvModal() {
   const handleCsvFile = (file) => {
     if (!file) return;
     if (fileNameDisplay) {
-      fileNameDisplay.textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      fileNameDisplay.textContent = `File terpilih: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
       fileNameDisplay.classList.remove('hidden');
     }
     const reader = new FileReader();
@@ -1783,7 +1780,7 @@ $$('#datePresetGroup button').forEach(btn => {
     $$('#datePresetGroup button').forEach(b => {
       b.className = 'px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition';
     });
-    btn.className = 'px-2.5 py-1.5 text-center rounded bg-white text-gray-900 shadow-sm font-semibold transition';
+    btn.className = 'px-2.5 py-1.5 text-center rounded bg-white text-gray-900 font-semibold transition';
     activeDateRange = btn.dataset.range;
     renderOverview();
   });
@@ -1856,7 +1853,12 @@ document.body.addEventListener('click', async e => {
 });
 
 function showAuthMessage(message) {
-  $('#authMessage').textContent = message || '';
+  const el = $('#authMessage');
+  if (el) el.textContent = message || '';
+  if (message && $('#authModalBackdrop') && document.body.classList.contains('auth-required')) {
+    $('#authModalBackdrop').hidden = false;
+    $('#authModalBackdrop').classList.add('open');
+  }
 }
 
 let checkUsernameTimer = null;
@@ -1876,7 +1878,7 @@ async function checkUsername(raw) {
   }
 
   if (name.length < 3) {
-    if (feedback) feedback.innerHTML = '<span class="feedback-error">⚠️ Nama pengguna minimal 3 karakter.</span>';
+    if (feedback) feedback.innerHTML = '<span class="feedback-error">Nama pengguna minimal 3 karakter.</span>';
     if (suggestionsWrap) suggestionsWrap.hidden = true;
     box?.classList.remove('is-valid');
     box?.classList.add('is-invalid');
@@ -1886,7 +1888,7 @@ async function checkUsername(raw) {
   try {
     const res = await api(`/api/auth/check-username?name=${encodeURIComponent(name)}`);
     if (res.available) {
-      if (feedback) feedback.innerHTML = '<span class="feedback-success">✓ Nama pengguna tersedia</span>';
+      if (feedback) feedback.innerHTML = '<span class="feedback-success">Nama pengguna tersedia</span>';
       if (suggestionsWrap) suggestionsWrap.hidden = true;
       box?.classList.remove('is-invalid');
       box?.classList.add('is-valid');
@@ -1895,7 +1897,7 @@ async function checkUsername(raw) {
       box?.classList.remove('is-valid');
       box?.classList.add('is-invalid');
       if (feedback) {
-        feedback.innerHTML = '<span class="feedback-error">⚠️ Nama pengguna sudah dipakai</span>';
+        feedback.innerHTML = '<span class="feedback-error">Nama pengguna sudah dipakai</span>';
       }
       if (res.suggestions && res.suggestions.length > 0) {
         if (suggestionsList) {
@@ -1972,20 +1974,20 @@ function openAccountSwitcherModal() {
   const bodyHtml = `
     <div class="space-y-4">
       <div>
-        <label class="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Akun Sedang Digunakan</label>
-        <div class="p-3 bg-red-50/60 border border-red-200 rounded-xl flex items-center justify-between gap-3 shadow-xs">
+        <label class="block text-xs font-semibold text-gray-500 mb-2">Akun Sedang Digunakan</label>
+        <div class="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-full bg-red-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
+            <div class="w-10 h-10 rounded-full bg-red-700 text-white font-semibold text-sm flex items-center justify-center shrink-0">
               ${currentInitials}
             </div>
             <div class="min-w-0 flex-1">
               <strong class="block text-sm text-gray-900 truncate">${esc(current.name || 'Pengguna')}</strong>
-              <span class="block text-xs text-gray-500 truncate">${esc(current.email || '—')} · <span class="capitalize text-red-600 font-semibold">${isAdmin ? 'Admin' : (esc(current.role || 'Staf'))}</span></span>
-              ${current.storeName ? `<span class="block text-[11px] text-gray-600 font-medium truncate mt-0.5">🏪 ${esc(current.storeName)}</span>` : ''}
+              <span class="block text-xs text-gray-500 truncate">${esc(current.email || '—')} · <span class="capitalize text-red-700 font-semibold">${isAdmin ? 'Admin' : (esc(current.role || 'Staf'))}</span></span>
+              ${current.storeName ? `<span class="block text-xs text-gray-600 font-medium truncate mt-0.5">${esc(current.storeName)}</span>` : ''}
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-green-100 text-green-700 shrink-0 flex items-center gap-1.5 border border-green-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Aktif
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 shrink-0 inline-flex items-center gap-1.5 border border-green-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span> Aktif
           </span>
         </div>
       </div>
@@ -2242,7 +2244,7 @@ $('#authForm').addEventListener('submit', async e => {
       const box = $('.auth-input-box');
       box?.classList.remove('is-valid');
       box?.classList.add('is-invalid');
-      if (feedback) feedback.innerHTML = '<span class="feedback-error">⚠️ Nama pengguna sudah dipakai</span>';
+      if (feedback) feedback.innerHTML = '<span class="feedback-error">Nama pengguna sudah dipakai</span>';
       if (suggestionsList) {
         suggestionsList.innerHTML = error.data.suggestions.map(s => 
           `<button type="button" class="suggestion-chip" data-name="${s}">+ ${s}</button>`
@@ -2356,7 +2358,7 @@ async function loadAdmin() {
         <td><span class="text-gray-600 font-medium">${dateShort(err.createdAt)}</span></td>
         <td><span class="text-gray-800 font-medium">${esc(data.users.find(u => u.id === err.userId)?.name || err.source)}</span></td>
         <td><span class="sku">${esc(err.page || '—')}</span></td>
-        <td class="admin-message text-rose-700 font-mono text-xs" title="${esc(err.stack || '')}">${esc(err.message)}</td>
+        <td class="admin-message" title="${esc(err.stack || '')}"><code class="text-xs text-rose-700">${esc(err.message)}</code></td>
         <td class="text-center"><span class="badge ${err.status === 'Ditinjau' ? 'done' : 'low'}">${esc(err.status)}</span></td>
         <td class="text-right">${err.status === 'Baru' ? `<button class="button secondary text-xs py-1 px-3" data-error-review="${esc(err.id)}">Tandai Ditinjau</button>` : '<span class="text-gray-400 text-xs">Selesai</span>'}</td>
       </tr>
@@ -2491,5 +2493,348 @@ window.addEventListener('unhandledrejection', e => {
 // Account Menu trigger (single unified entry point in topbar)
 $('#btnOpenAccountSwitcher')?.addEventListener('click', openAccountSwitcherModal);
 
+// =========================================================================
+// PUBLIC LANDING PAGE & INTERACTIVE PRODUCT FRAGMENTS
+// =========================================================================
+function openAuthModal(mode = 'login', storeHint = '') {
+  const backdrop = $('#authModalBackdrop');
+  if (!backdrop) return;
+  backdrop.hidden = false;
+  backdrop.classList.add('open');
+  setAuthMode(mode);
+  if (mode === 'register' && storeHint && $('#authNameInput') && !$('#authNameInput').value) {
+    $('#authNameInput').value = storeHint.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  }
+  setTimeout(() => {
+    const focusEl = mode === 'register' ? $('#authNameInput') : $('#authForm [name="email"]');
+    focusEl?.focus();
+  }, 50);
+}
+
+function closeAuthModal() {
+  const backdrop = $('#authModalBackdrop');
+  if (!backdrop) return;
+  backdrop.classList.remove('open');
+  backdrop.hidden = true;
+}
+
+function initLandingPage() {
+  if (!$('#authScreen')) return;
+
+  // Auth modal open/close bindings
+  $$('[data-open-auth]').forEach(btn => {
+    btn.addEventListener('click', () => openAuthModal(btn.dataset.openAuth || 'login'));
+  });
+  $('#btnFooterStart')?.addEventListener('click', () => openAuthModal('register'));
+  $('#btnFooterStart')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAuthModal('register'); }
+  });
+  $('#btnCloseAuthModal')?.addEventListener('click', closeAuthModal);
+  $('#authModalBackdrop')?.addEventListener('click', e => {
+    if (e.target.id === 'authModalBackdrop') closeAuthModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('#authModalBackdrop')?.classList.contains('open')) closeAuthModal();
+  });
+
+  // CTA Dialog Switch & Proceed
+  let ctaMode = 'register';
+  $$('#ctaModeSwitch button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ctaMode = btn.dataset.ctaMode || 'register';
+      $$('#ctaModeSwitch button').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+  $('#btnCtaProceed')?.addEventListener('click', () => {
+    const hint = $('#ctaStoreInput')?.value.trim() || '';
+    openAuthModal(ctaMode, hint);
+  });
+
+  // 1. Live Interactive Preview Demo
+  const demoItems = [
+    { id: 'd1', name: 'Kertas Thermal 80mm', sku: 'KRT-080', loc: 'Rak A-01', stock: 42, min: 15, unit: 'roll', counted: 42 },
+    { id: 'd2', name: 'Lakban Bening 48mm', sku: 'LKB-048', loc: 'Rak A-03', stock: 8, min: 15, unit: 'pcs', counted: 6 },
+    { id: 'd3', name: 'Botol Pump 250ml', sku: 'BTL-250', loc: 'Rak B-02', stock: 112, min: 30, unit: 'pcs', counted: 112 },
+    { id: 'd4', name: 'Plastik Packing HD 25x40', sku: 'PLS-254', loc: 'Rak C-01', stock: 6, min: 12, unit: 'pack', counted: 6 }
+  ];
+  let demoTab = 'overview';
+  let demoFilter = 'all';
+  let demoQuery = '';
+
+  const renderDemo = () => {
+    const thead = $('#demoTableHead');
+    const tbody = $('#demoTableBody');
+    const toolbar = $('#demoToolbar');
+    if (!thead || !tbody) return;
+
+    const totalCount = demoItems.length;
+    const totalUnits = demoItems.reduce((sum, item) => sum + item.stock, 0);
+    const lowCount = demoItems.filter(item => item.stock <= item.min).length;
+    const readyPct = Math.round(((totalCount - lowCount) / totalCount) * 100);
+
+    if ($('#demoStatCount')) $('#demoStatCount').textContent = totalCount;
+    if ($('#demoStatUnits')) $('#demoStatUnits').textContent = totalUnits.toLocaleString('id-ID');
+    if ($('#demoStatLow')) $('#demoStatLow').textContent = lowCount;
+    if ($('#demoStatReady')) $('#demoStatReady').textContent = `${readyPct}%`;
+
+    const metaByTab = {
+      overview: ['Ringkasan Stok Gudang', 'Klik tombol + atau - pada baris barang untuk menguji perubahan stok langsung.'],
+      products: ['Data Barang & Filter Cepat', 'Cari barang atau saring yang stoknya menipis seperti di ruang kerja Stockly.'],
+      opname: ['Simulasi Hitung Stock Opname', 'Ketik jumlah fisik hasil hitungan gudang dan lihat selisih terhitung otomatis.']
+    };
+    const [title, sub] = metaByTab[demoTab] || metaByTab.overview;
+    if ($('#demoPanelTitle')) $('#demoPanelTitle').textContent = title;
+    if ($('#demoPanelSub')) $('#demoPanelSub').textContent = sub;
+    if (toolbar) toolbar.hidden = demoTab !== 'products';
+
+    $$('[data-demo-tab]').forEach(b => b.classList.toggle('active', b.dataset.demoTab === demoTab));
+
+    const filtered = demoItems.filter(item => {
+      const matchSearch = !demoQuery || `${item.name} ${item.sku} ${item.loc}`.toLowerCase().includes(demoQuery);
+      const isLow = item.stock <= item.min;
+      const matchFilter = demoFilter === 'all' || (demoFilter === 'low' ? isLow : !isLow);
+      return matchSearch && matchFilter;
+    });
+
+    if (demoTab === 'opname') {
+      thead.innerHTML = '<tr><th>Barang</th><th>Kode</th><th class="text-right">Stok Sistem</th><th class="text-right">Hitung Fisik</th><th class="text-right">Selisih</th></tr>';
+      tbody.innerHTML = filtered.map(item => {
+        const diff = item.counted - item.stock;
+        const diffClass = diff === 0 ? 'ok' : (diff < 0 ? 'empty' : 'low');
+        const diffLabel = diff === 0 ? 'Sesuai (0)' : `${diff > 0 ? '+' : ''}${diff} ${item.unit}`;
+        return `
+          <tr>
+            <td><strong>${esc(item.name)}</strong></td>
+            <td><code class="sku">${esc(item.sku)}</code></td>
+            <td class="text-right">${item.stock} ${esc(item.unit)}</td>
+            <td class="text-right"><input type="number" min="0" class="demo-opname-input" data-demo-opname="${item.id}" value="${item.counted}" aria-label="Hitung fisik ${esc(item.name)}"></td>
+            <td class="text-right"><span class="badge ${diffClass}">${diffLabel}</span></td>
+          </tr>
+        `;
+      }).join('');
+    } else {
+      thead.innerHTML = '<tr><th>Barang</th><th>Kode</th><th>Lokasi</th><th class="text-right">Stok</th><th class="text-center">Status</th><th class="text-right">Uji Cepat</th></tr>';
+      tbody.innerHTML = filtered.map(item => {
+        const isLow = item.stock <= item.min;
+        return `
+          <tr>
+            <td><strong>${esc(item.name)}</strong></td>
+            <td><code class="sku">${esc(item.sku)}</code></td>
+            <td>${esc(item.loc)}</td>
+            <td class="text-right">${item.stock} ${esc(item.unit)}</td>
+            <td class="text-center"><span class="badge ${isLow ? 'low' : 'ok'}">${isLow ? 'Menipis' : 'Aman'}</span></td>
+            <td class="text-right">
+              <div class="demo-qty-controls">
+                <button type="button" class="demo-qty-btn" data-demo-delta="-1" data-demo-id="${item.id}" aria-label="Kurangi stok">-</button>
+                <button type="button" class="demo-qty-btn" data-demo-delta="1" data-demo-id="${item.id}" aria-label="Tambah stok">+</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" class="empty-state">Tidak ada barang yang cocok dengan filter.</td></tr>';
+    }
+  };
+
+  $$('[data-demo-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      demoTab = btn.dataset.demoTab || 'overview';
+      renderDemo();
+    });
+  });
+  $$('[data-demo-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      demoFilter = btn.dataset.demoFilter || 'all';
+      $$('[data-demo-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      renderDemo();
+    });
+  });
+  $('#demoSearchInput')?.addEventListener('input', e => {
+    demoQuery = e.target.value.toLowerCase().trim();
+    renderDemo();
+  });
+  $('#demoTableBody')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-demo-delta]');
+    if (!btn) return;
+    const item = demoItems.find(x => x.id === btn.dataset.demoId);
+    if (!item) return;
+    item.stock = Math.max(0, item.stock + Number(btn.dataset.demoDelta));
+    item.counted = item.stock;
+    renderDemo();
+  });
+  $('#demoTableBody')?.addEventListener('input', e => {
+    const input = e.target.closest('[data-demo-opname]');
+    if (!input) return;
+    const item = demoItems.find(x => x.id === input.dataset.demoOpname);
+    if (!item) return;
+    item.counted = Math.max(0, Number(input.value || 0));
+    renderDemo();
+  });
+  renderDemo();
+
+  // 2. Giant Command List (#kemampuan)
+  const capabilities = [
+    { id: 'scan', title: 'Scan Barcode Kamera', keys: ['S', 'C'], desc: 'Arahkan kamera ponsel atau scanner USB ke kemasan barang untuk mengecek stok atau mendaftarkan barang baru tanpa mengetik kode manual.' },
+    { id: 'opname', title: 'Sesi Stock Opname Terstruktur', keys: ['G', 'O'], desc: 'Buat sesi pemeriksaan per lokasi gudang, catat hitungan fisik tiap barang, dan pantau progres hingga tuntas.' },
+    { id: 'minstock', title: 'Peringatan Stok Menipis & Kedaluwarsa', keys: ['P', 'R'], desc: 'Sorot barang di bawah batas minimum atau mendekati tanggal kedaluwarsa 30 hingga 60 hari sebelumnya di layar Beranda.' },
+    { id: 'csv', title: 'Impor & Ekspor Excel / CSV', keys: ['I', 'M'], desc: 'Unggah ratusan daftar barang sekaligus dari template CSV dan unduh laporan nilai modal stok kapan saja.' },
+    { id: 'barcodeprint', title: 'Cetak Label Barcode & QR', keys: ['C', 'L'], desc: 'Hasilkan label barcode Code 128 atau QR siap tempel pada rak maupun produk langsung dari data barang.' },
+    { id: 'rbac', title: 'Hak Akses Admin, Manajer & Staf', keys: ['A', 'D'], desc: 'Pisahkan wewenang antara admin pengelola sistem, kepala gudang, dan staf lapangan dalam satu ruang kerja toko.' }
+  ];
+  let selectedCmdId = 'scan';
+  let cmdQuery = '';
+
+  const renderCommands = () => {
+    const list = $('#cmdList');
+    if (!list) return;
+    const filtered = capabilities.filter(c => !cmdQuery || `${c.title} ${c.desc}`.toLowerCase().includes(cmdQuery));
+    if (!filtered.some(c => c.id === selectedCmdId) && filtered[0]) selectedCmdId = filtered[0].id;
+    list.innerHTML = filtered.map(c => `
+      <li class="cmd-item ${c.id === selectedCmdId ? 'selected' : ''}" data-cmd-id="${c.id}" tabindex="0">
+        <div class="cmd-item-head">
+          <span class="cmd-item-title">${esc(c.title)}</span>
+          <span class="cmd-keys">${c.keys.map(k => `<span class="cmd-key">${k}</span>`).join('')}</span>
+        </div>
+        <p class="cmd-item-desc">${esc(c.desc)}</p>
+      </li>
+    `).join('') || '<li class="cmd-item"><span class="cmd-item-title">Tidak ditemukan fitur yang cocok</span></li>';
+  };
+  $('#cmdSearchInput')?.addEventListener('input', e => {
+    cmdQuery = e.target.value.toLowerCase().trim();
+    renderCommands();
+  });
+  $('#cmdList')?.addEventListener('click', e => {
+    const item = e.target.closest('[data-cmd-id]');
+    if (!item) return;
+    selectedCmdId = item.dataset.cmdId;
+    renderCommands();
+  });
+  renderCommands();
+
+  // 3. 4-Stage Opname Slider (#alur-opname)
+  const stages = [
+    {
+      title: '1. Pilih Gudang dan Daftar Barang',
+      desc: 'Tentukan lokasi gudang yang ingin diperiksa agar stok tercatat dipisahkan per cabang tanpa tercampur.',
+      badge: 'Tahap 1 · Persiapan',
+      rows: [
+        ['Lokasi Dipilih', 'Gudang Utama Rak A'],
+        ['Jumlah Barang Sesi', '24 barang aktif'],
+        ['Penanggung Jawab', 'Rian (Staf Gudang)']
+      ],
+      foot: 'Status sesi: Siap dimulai'
+    },
+    {
+      title: '2. Pindai Barcode dan Hitung Fisik',
+      desc: 'Pindai kemasan atau pilih barang di sesi opname, lalu masukkan jumlah fisik sebenarnya yang ada di rak.',
+      badge: 'Tahap 2 · Menghitung',
+      rows: [
+        ['Kertas Thermal 80mm', '42 roll (Sesuai)'],
+        ['Lakban Bening 48mm', '6 pcs (Sistem: 8 pcs)'],
+        ['Botol Pump 250ml', '112 pcs (Sesuai)']
+      ],
+      foot: 'Progres hitung: 18 dari 24 barang'
+    },
+    {
+      title: '3. Bandingkan Selisih Otomatis',
+      desc: 'Stockly menampilkan selisih kurang atau lebih di setiap baris sehingga pemeriksaan ulang cepat dilakukan sebelum dikunci.',
+      badge: 'Tahap 3 · Tinjau Selisih',
+      rows: [
+        ['Barang Sesuai', '22 barang (0 selisih)'],
+        ['Selisih Kurang', 'Lakban Bening 48mm (-2 pcs)'],
+        ['Selisih Lebih', 'Plastik Packing HD (+1 pack)']
+      ],
+      foot: 'Total selisih bersih: -1 unit'
+    },
+    {
+      title: '4. Selesaikan dan Catat Mutasi',
+      desc: 'Saat sesi diselesaikan, stok sistem otomatis diselaraskan dengan hasil hitungan fisik dan tercatat di riwayat mutasi.',
+      badge: 'Tahap 4 · Selesai',
+      rows: [
+        ['Stok Setelah Opname', 'Tersinkronisasi'],
+        ['Log Audit Tersimpan', 'Riwayat Mutasi Tercatat'],
+        ['Ekspor Laporan', 'CSV / Excel Siap Unduh']
+      ],
+      foot: 'Sesi ditutup dengan status Selesai'
+    }
+  ];
+
+  const renderStage = idx => {
+    const s = stages[idx] || stages[0];
+    if ($('#stageTitle')) $('#stageTitle').textContent = s.title;
+    if ($('#stageDesc')) $('#stageDesc').textContent = s.desc;
+    $$('.stage-labels button').forEach((b, i) => b.classList.toggle('active', i === idx));
+    const box = $('#stagePreviewBox');
+    if (box) {
+      box.innerHTML = `
+        <div class="stage-preview-head">
+          <strong>Stock Opname</strong>
+          <span class="badge ${idx === 3 ? 'done' : 'progress'}">${esc(s.badge)}</span>
+        </div>
+        <div class="stage-preview-body">
+          ${s.rows.map(([k, v]) => `<div class="stage-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}
+        </div>
+        <div class="text-xs text-stone-500 pt-3 border-t border-stone-200 mt-4">${esc(s.foot)}</div>
+      `;
+    }
+  };
+  $('#stageSlider')?.addEventListener('input', e => renderStage(Number(e.target.value)));
+  $$('.stage-labels button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.stageIdx || 0);
+      if ($('#stageSlider')) $('#stageSlider').value = idx;
+      renderStage(idx);
+    });
+  });
+  renderStage(0);
+
+  // 4. FAQ Index (#faqIndexList)
+  const faqs = [
+    { q: 'Bagaimana alur stock opname di Stockly?', a: 'Buat sesi opname berdasarkan lokasi gudang, pindai barcode atau ketik jumlah fisik tiap barang, lalu sistem otomatis menghitung selisih kurang atau lebih sebelum Anda menyelesaikannya.' },
+    { q: 'Apakah harus pakai alat scanner barcode khusus?', a: 'Tidak wajib. Anda bisa langsung memakai kamera ponsel dari browser, menggunakan scanner USB standar, atau mengetik kode barang secara manual.' },
+    { q: 'Bisakah memindahkan data barang yang sudah ada di Excel?', a: 'Ya. Tersedia fitur Import CSV dengan template siap pakai agar ratusan daftar barang beserta harga modal dan stok awalnya bisa langsung masuk sekaligus.' },
+    { q: 'Bagaimana pengaturan akun untuk staf dan pemilik toko?', a: 'Pemilik atau admin dapat mengelola pengguna dan peran hak akses dari menu Admin sehingga staf fokus pada pembaruan stok dan opname lapangan.' },
+    { q: 'Siapa pemilik resmi dan pengembang StocklyInventory?', a: 'StocklyInventory (stocklyinventory.web.id) diciptakan, dikembangkan, dan dimiliki secara resmi oleh Muhammad Febriansyah — berbeda dan tidak berafiliasi dengan aplikasi Stocky milik Shopify.' }
+  ];
+  let activeFaqIdx = 0;
+
+  const renderFaqs = () => {
+    const list = $('#faqIndexList');
+    if (!list) return;
+    list.innerHTML = faqs.map((item, i) => `
+      <button type="button" class="faq-q-btn ${i === activeFaqIdx ? 'active' : ''}" data-faq-idx="${i}">
+        <span class="faq-dot"></span>
+        <span>${esc(item.q)}</span>
+      </button>
+    `).join('');
+    if ($('#faqActiveQuestion')) $('#faqActiveQuestion').textContent = faqs[activeFaqIdx].q;
+    if ($('#faqActiveAnswer')) $('#faqActiveAnswer').textContent = faqs[activeFaqIdx].a;
+  };
+  $('#faqIndexList')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-faq-idx]');
+    if (!btn) return;
+    activeFaqIdx = Number(btn.dataset.faqIdx);
+    renderFaqs();
+  });
+  renderFaqs();
+
+  // 5. Scroll Reveal for Section Elements
+  const revealEls = $$('.landing-checks li, .landing-section .section-intro, .cmd-shell, .stages-copy, .stage-preview, .faq-questions, .faq-answer-pane, .cta-copy, .cta-dialog, .footer-tile');
+  revealEls.forEach(el => el.setAttribute('data-reveal', ''));
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    revealEls.forEach(el => obs.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+}
+
+initLandingPage();
 initializeApp();
 

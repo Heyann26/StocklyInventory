@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f8fc">
+  <meta name="theme-color" content="#f4f5f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="icon" href="/favicon-red.ico?v=3" sizes="any">
@@ -185,14 +185,14 @@
   }
   </script>
 
-  <title>StocklyInventory — Sistem Inventaris &amp; Stock Opname oleh Muhammad Febriansyah</title><link rel="manifest" href="/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>StocklyInventory — Sistem Inventaris &amp; Stock Opname oleh Muhammad Febriansyah</title><link rel="manifest" href="/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            brand: { 50: '#f0efff', 100: '#e0ddff', 500: '#6254d9', 600: '#5146c4', 700: '#4036ab' }
+            brand: { 50: '#fef2f2', 100: '#fee2e2', 500: '#dc2626', 600: '#c81e1e', 700: '#a61616' }
           }
         }
       }
@@ -240,80 +240,313 @@
     } catch(e) {}
   })();
 </script>
-<section id="authScreen" aria-label="Masuk ke Stockly">
-  <div class="auth-card">
-    <a class="brand auth-brand" href="#">
-      <span class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-      </span>
-      <div>
-        <span class="text-gray-900 font-bold tracking-tight text-xl block">Stockly<span class="text-red-600">.</span></span>
-        <span class="text-[11px] font-bold tracking-widest text-gray-500 uppercase block -mt-1">Inventory</span>
+<section id="authScreen" aria-label="Beranda StocklyInventory">
+  <!-- Header Navigasi Publik -->
+  <header class="landing-nav">
+    <div class="landing-container landing-nav-inner">
+      <a class="landing-brand" href="#authScreen">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </span>
+        <span class="landing-brand-text">Stockly<span>.</span></span>
+      </a>
+      <nav class="landing-links" aria-label="Navigasi Halaman">
+        <a href="#preview">Preview</a>
+        <a href="#kemampuan">Kemampuan</a>
+        <a href="#alur-opname">Alur Opname</a>
+        <a href="#tanya-jawab">Tanya Jawab</a>
+      </nav>
+      <div class="landing-nav-actions">
+        <button type="button" class="btn-outline" id="btnNavLogin" data-open-auth="login">Masuk</button>
+        <button type="button" class="btn-solid" id="btnNavRegister" data-open-auth="register">Daftar Gratis</button>
       </div>
-    </a>
-    <div class="auth-copy">
-      <h1 id="authTitle">Selamat datang di Stockly</h1>
-      <p id="authSubtitle">Masuk ke akun Anda untuk mengelola stok barang dengan cepat.</p>
     </div>
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab selected" data-auth-mode="login">Masuk</button>
-      <button type="button" class="auth-tab" data-auth-mode="register">Daftar akun</button>
-    </div>
-    <p id="authMessage" class="auth-message" role="alert"></p>
-    <form id="authForm" class="auth-form">
-      <div id="authNameWrap" class="auth-field-group" hidden>
-        <label for="authNameInput"><span>Nama Pengguna</span></label>
-        <div class="auth-input-box">
-          <input id="authNameInput" name="name" type="text" autocomplete="username" placeholder="Contoh: febriansyah atau toko_jaya">
-          <span id="authNameStatusIcon" class="auth-status-icon" aria-hidden="true"></span>
-        </div>
-        <div id="authNameFeedback" class="auth-name-feedback" role="alert" aria-live="polite"></div>
-        <div id="authNameSuggestions" class="auth-suggestions-wrap" hidden>
-          <span class="auth-suggestions-title">💡 Rekomendasi nama yang tersedia:</span>
-          <div id="authSuggestionsList" class="auth-suggestions-chips"></div>
-        </div>
-      </div>
-      <label id="authEmailLabel"><span>Email atau Nama Pengguna</span><input name="email" type="text" autocomplete="username" required placeholder="nama@email.com atau nama akun"></label>
-      <label>
-        <span>Kata sandi</span>
-        <input name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter">
-      </label>
-      <div id="forgotPasswordWrap" class="flex justify-end -mt-1">
-        <button type="button" id="forgotPasswordBtn" class="text-xs text-red-600 hover:text-red-700 font-semibold bg-transparent border-0 p-0 cursor-pointer">Lupa kata sandi?</button>
-      </div>
-      <button class="button primary auth-submit" id="authSubmit">Masuk ke Beranda</button>
-    </form>
+  </header>
 
-    <!-- Form Lupa Kata Sandi (Kirim Kode & Reset) -->
-    <form id="forgotForm" class="auth-form" hidden>
-      <div id="forgotStep1">
-        <label>Email akun Anda<input id="forgotEmailInput" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
-        <button type="button" class="button primary auth-submit mt-2" id="btnSendResetCode">Kirim Kode Verifikasi</button>
-      </div>
-      <div id="forgotStep2" hidden class="space-y-3">
-        <div class="p-2.5 bg-green-50 border border-green-200 text-green-800 rounded text-xs" id="forgotCodeNotice">
-          Kode verifikasi 6 digit telah dikirim. Masukkan kode tersebut di bawah.
+  <!-- Hero + Live Product Preview -->
+  <section class="landing-hero" id="preview">
+    <div class="landing-container">
+      <div class="landing-hero-copy">
+        <h1 class="landing-h1">
+          <span class="reveal-line">Kelola Stok Gudang</span>
+          <span class="reveal-line delay">Tanpa Selisih</span>
+        </h1>
+        <p class="landing-lead reveal-up">
+          Catat keluar-masuk barang, pindai barcode langsung dari kamera HP, dan selesaikan stock opname dalam satu sistem yang rapi.
+        </p>
+        <div class="landing-cta-row reveal-up">
+          <button type="button" class="btn-solid lg" id="btnHeroRegister" data-open-auth="register">Mulai Kelola Stok</button>
+          <button type="button" class="btn-outline lg" id="btnHeroLogin" data-open-auth="login">Masuk ke Akun</button>
         </div>
-        <label>Kode Verifikasi (6 Digit)<input id="forgotCodeInput" type="text" maxlength="6" required placeholder="Contoh: 123456" class="font-bold text-center tracking-widest"></label>
-        <label>Kata Sandi Baru<input id="forgotNewPasswordInput" type="password" required minlength="8" placeholder="Minimal 8 karakter"></label>
-        <button type="button" class="button primary auth-submit" id="btnSubmitNewPassword">Simpan Kata Sandi Baru</button>
+        <ul class="landing-checks reveal-up">
+          <li>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 10 8 14 16 6"/></svg>
+            <span>Pindai Barcode Kamera</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 10 8 14 16 6"/></svg>
+            <span>Hitung Selisih Otomatis</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 10 8 14 16 6"/></svg>
+            <span>Ekspor Laporan Excel &amp; CSV</span>
+          </li>
+        </ul>
       </div>
-      <button type="button" class="auth-back text-xs font-semibold text-gray-500 hover:text-gray-800 mt-2 cursor-pointer border-0 bg-transparent" id="backToLoginFromForgot">← Kembali ke Halaman Masuk</button>
-    </form>
 
-    <div id="adminSetupCallout" class="setup-callout" hidden>
-      <span>Administrator pertama?</span>
-      <button id="showAdminSetup" type="button">Buat akun admin</button>
+      <!-- Pratinjau Produk Interaktif (Bukan Gambar Statis) -->
+      <div class="landing-stage reveal-up" data-ui>
+        <div class="demo-frame">
+          <aside class="demo-sidebar" aria-hidden="true">
+            <div class="demo-brand-mini">
+              <span class="demo-dot-mark"></span>
+              <strong>Toko Pusat Jakarta</strong>
+            </div>
+            <button type="button" class="demo-nav-btn active" data-demo-tab="overview">Ringkasan</button>
+            <button type="button" class="demo-nav-btn" data-demo-tab="products">Cek &amp; Tambah Stok</button>
+            <button type="button" class="demo-nav-btn" data-demo-tab="opname">Simulasi Opname</button>
+            <div class="demo-sidebar-note">
+              <span>Simulasi langsung</span>
+              <p>Klik tab atau ubah angka di kanan untuk mencoba alur kerja Stockly.</p>
+            </div>
+          </aside>
+          <div class="demo-sheet">
+            <div class="demo-sheet-head">
+              <div>
+                <h2 id="demoPanelTitle">Ringkasan Stok Gudang</h2>
+                <span id="demoPanelSub" class="demo-sub">Data contoh interaktif · Klik tombol + atau - untuk menguji</span>
+              </div>
+              <div class="demo-tab-pills">
+                <button type="button" class="active" data-demo-tab="overview">Ringkasan</button>
+                <button type="button" data-demo-tab="products">Barang</button>
+                <button type="button" data-demo-tab="opname">Opname</button>
+              </div>
+            </div>
+
+            <div class="demo-kpi-strip" id="demoKpiStrip">
+              <div class="demo-kpi">
+                <span>Jenis Barang</span>
+                <strong id="demoStatCount">4</strong>
+              </div>
+              <div class="demo-kpi">
+                <span>Total Stok Fisik</span>
+                <strong id="demoStatUnits">168</strong>
+              </div>
+              <div class="demo-kpi">
+                <span>Perlu Restock</span>
+                <strong class="text-crimson" id="demoStatLow">2</strong>
+              </div>
+              <div class="demo-kpi">
+                <span>Kesiapan Stok</span>
+                <strong class="text-emerald" id="demoStatReady">50%</strong>
+              </div>
+            </div>
+
+            <div class="demo-toolbar" id="demoToolbar" hidden>
+              <input type="text" id="demoSearchInput" placeholder="Cari barang atau kode..." aria-label="Cari barang simulasi">
+              <div class="demo-filter-pills">
+                <button type="button" class="active" data-demo-filter="all">Semua</button>
+                <button type="button" data-demo-filter="low">Menipis</button>
+                <button type="button" data-demo-filter="ok">Aman</button>
+              </div>
+            </div>
+
+            <div class="demo-table-wrap">
+              <table class="demo-table">
+                <thead id="demoTableHead"></thead>
+                <tbody id="demoTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <form id="adminSetupForm" class="auth-form setup-form" hidden>
-      <div class="setup-note">Kode setup ditampilkan di Terminal saat server dijalankan pertama kali.</div>
-      <label>Kode setup admin<input name="token" type="text" required autocomplete="off"></label>
-      <label>Nama administrator<input name="name" required autocomplete="name"></label>
-      <label>Email administrator<input name="email" type="email" required autocomplete="email"></label>
-      <label>Kata sandi admin<input name="password" type="password" required minlength="10" autocomplete="new-password" placeholder="Minimal 10 karakter"></label>
-      <button class="button primary auth-submit">Buat Akun Admin</button>
-      <button class="auth-back" type="button" id="backToLogin">Kembali ke masuk</button>
-    </form>
+  </section>
+
+  <!-- Section 1: Giant Command List Kemampuan -->
+  <section class="landing-section" id="kemampuan">
+    <div class="landing-container">
+      <div class="section-intro">
+        <h2>Semua Pekerjaan Gudang dalam Satu Menu</h2>
+        <p>Ketik atau klik kemampuan di bawah untuk melihat bagaimana Stockly menanganinya tanpa spreadsheet terpisah.</p>
+      </div>
+      <div class="cmd-shell" data-ui>
+        <div class="cmd-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+          <input type="text" id="cmdSearchInput" placeholder="Cari kemampuan (mis. barcode, opname, laporan)...">
+        </div>
+        <ul class="cmd-list" id="cmdList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Alur 4 Tahap Stock Opname (Slider Interaktif) -->
+  <section class="landing-section bg-tint" id="alur-opname">
+    <div class="landing-container">
+      <div class="stages-grid">
+        <div class="stages-copy">
+          <h2 id="stageTitle">1. Pilih Gudang dan Daftar Barang</h2>
+          <p id="stageDesc">Tentukan lokasi gudang yang ingin diperiksa agar stok tercatat dipisahkan per cabang tanpa tercampur.</p>
+          <div class="stage-slider-box">
+            <input type="range" id="stageSlider" min="0" max="3" step="1" value="0" aria-label="Tahap Stock Opname">
+            <div class="stage-labels">
+              <button type="button" class="active" data-stage-idx="0">1. Persiapan</button>
+              <button type="button" data-stage-idx="1">2. Hitung Fisik</button>
+              <button type="button" data-stage-idx="2">3. Cek Selisih</button>
+              <button type="button" data-stage-idx="3">4. Finalisasi</button>
+            </div>
+          </div>
+        </div>
+        <div class="stage-preview" data-ui id="stagePreviewBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Tanya Jawab Berindeks -->
+  <section class="landing-section" id="tanya-jawab">
+    <div class="landing-container">
+      <div class="faq-split">
+        <div class="faq-questions">
+          <h2>Pertanyaan Umum</h2>
+          <div class="faq-index-list" id="faqIndexList"></div>
+        </div>
+        <div class="faq-answer-pane">
+          <h3 id="faqActiveQuestion">Bagaimana alur stock opname di Stockly?</h3>
+          <p id="faqActiveAnswer">Buat sesi opname berdasarkan lokasi gudang, pindai barcode atau ketik jumlah fisik tiap barang, lalu sistem otomatis menghitung selisih kurang atau lebih sebelum Anda menyelesaikannya.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Langkah Pertama (CTA Siap Pakai) -->
+  <section class="landing-cta-band">
+    <div class="landing-container cta-split">
+      <div class="cta-copy">
+        <h2>Mulai Rapikan Stok Hari Ini</h2>
+        <p>Buat ruang kerja toko Anda dalam hitungan detik atau langsung masuk dengan akun staf yang sudah terdaftar.</p>
+      </div>
+      <div class="cta-dialog" data-ui>
+        <div class="cta-dialog-head">
+          <h3>Siapkan Ruang Kerja Anda</h3>
+          <div class="cta-mode-switch" id="ctaModeSwitch">
+            <button type="button" class="active" data-cta-mode="register">Daftar Baru</button>
+            <button type="button" data-cta-mode="login">Sudah Punya Akun</button>
+          </div>
+        </div>
+        <label class="cta-field">
+          <span>Nama Toko atau Gudang</span>
+          <input type="text" id="ctaStoreInput" placeholder="Contoh: Toko Sumber Rejeki">
+        </label>
+        <button type="button" class="btn-solid full" id="btnCtaProceed">Lanjutkan ke Akun</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <div class="landing-container footer-grid">
+      <div class="footer-tile span-4">
+        <p class="footer-statement">Platform inventaris, pemindai barcode, dan stock opname yang dikembangkan untuk operasional gudang yang akurat.</p>
+        <span class="footer-meta">© 2026 StocklyInventory. Hak cipta resmi Muhammad Febriansyah.</span>
+      </div>
+      <div class="footer-tile span-2">
+        <strong class="footer-col-title">Navigasi</strong>
+        <a href="#preview">Preview Sistem</a>
+        <a href="#kemampuan">Kemampuan Utama</a>
+        <a href="#alur-opname">Alur Stock Opname</a>
+        <a href="#tanya-jawab">Tanya Jawab</a>
+      </div>
+      <div class="footer-tile span-3">
+        <strong class="footer-col-title">Platform</strong>
+        <span>stocklyinventory.web.id</span>
+        <span>Web &amp; Mobile PWA</span>
+      </div>
+      <div class="footer-tile span-3 footer-accent-tile" id="btnFooterStart" role="button" tabindex="0">
+        <strong>Masuk atau Daftar Akun</strong>
+        <span class="footer-arrow">→</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal / Dialog Masuk & Daftar (Mempertahankan seluruh ID form auth) -->
+  <div class="auth-modal-backdrop" id="authModalBackdrop" hidden>
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button type="button" class="auth-modal-close" id="btnCloseAuthModal" aria-label="Tutup dialog login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <a class="brand auth-brand" href="#authScreen">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </span>
+        <div>
+          <span class="text-gray-900 font-semibold tracking-tight text-lg block">Stockly<span class="text-red-600">.</span></span>
+          <span class="text-xs font-medium text-gray-500 block -mt-0.5">Inventory</span>
+        </div>
+      </a>
+      <div class="auth-copy">
+        <h2 id="authTitle">Selamat datang kembali</h2>
+        <p id="authSubtitle">Masuk ke akun untuk melanjutkan pengelolaan stok.</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab selected" data-auth-mode="login">Masuk</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Daftar akun</button>
+      </div>
+      <p id="authMessage" class="auth-message" role="alert"></p>
+      <form id="authForm" class="auth-form">
+        <div id="authNameWrap" class="auth-field-group" hidden>
+          <label for="authNameInput"><span>Nama Pengguna</span></label>
+          <div class="auth-input-box">
+            <input id="authNameInput" name="name" type="text" autocomplete="username" placeholder="Contoh: febriansyah atau toko_jaya">
+            <span id="authNameStatusIcon" class="auth-status-icon" aria-hidden="true"></span>
+          </div>
+          <div id="authNameFeedback" class="auth-name-feedback" role="alert" aria-live="polite"></div>
+          <div id="authNameSuggestions" class="auth-suggestions-wrap" hidden>
+            <span class="auth-suggestions-title">Rekomendasi nama yang tersedia:</span>
+            <div id="authSuggestionsList" class="auth-suggestions-chips"></div>
+          </div>
+        </div>
+        <label id="authEmailLabel"><span>Email atau Nama Pengguna</span><input name="email" type="text" autocomplete="username" required placeholder="nama@email.com atau nama akun"></label>
+        <label>
+          <span>Kata sandi</span>
+          <input name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter">
+        </label>
+        <div id="forgotPasswordWrap" class="flex justify-end -mt-1">
+          <button type="button" id="forgotPasswordBtn" class="text-xs text-red-600 hover:text-red-700 font-semibold bg-transparent border-0 p-0 cursor-pointer">Lupa kata sandi?</button>
+        </div>
+        <button class="button primary auth-submit" id="authSubmit">Masuk ke Beranda</button>
+      </form>
+
+      <!-- Form Lupa Kata Sandi (Kirim Kode & Reset) -->
+      <form id="forgotForm" class="auth-form" hidden>
+        <div id="forgotStep1">
+          <label>Email akun Anda<input id="forgotEmailInput" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
+          <button type="button" class="button primary auth-submit mt-2" id="btnSendResetCode">Kirim Kode Verifikasi</button>
+        </div>
+        <div id="forgotStep2" hidden class="space-y-3">
+          <div class="p-2.5 bg-green-50 border border-green-200 text-green-800 rounded text-xs" id="forgotCodeNotice">
+            Kode verifikasi 6 digit telah dikirim. Masukkan kode tersebut di bawah.
+          </div>
+          <label>Kode Verifikasi (6 Digit)<input id="forgotCodeInput" type="text" maxlength="6" required placeholder="Contoh: 123456" class="font-bold text-center tracking-widest"></label>
+          <label>Kata Sandi Baru<input id="forgotNewPasswordInput" type="password" required minlength="8" placeholder="Minimal 8 karakter"></label>
+          <button type="button" class="button primary auth-submit" id="btnSubmitNewPassword">Simpan Kata Sandi Baru</button>
+        </div>
+        <button type="button" class="auth-back text-xs font-semibold text-gray-500 hover:text-gray-800 mt-2 cursor-pointer border-0 bg-transparent" id="backToLoginFromForgot">← Kembali ke Halaman Masuk</button>
+      </form>
+
+      <div id="adminSetupCallout" class="setup-callout" hidden>
+        <span>Administrator pertama?</span>
+        <button id="showAdminSetup" type="button">Buat akun admin</button>
+      </div>
+      <form id="adminSetupForm" class="auth-form setup-form" hidden>
+        <div class="setup-note">Kode setup ditampilkan di Terminal saat server dijalankan pertama kali.</div>
+        <label>Kode setup admin<input name="token" type="text" required autocomplete="off"></label>
+        <label>Nama administrator<input name="name" required autocomplete="name"></label>
+        <label>Email administrator<input name="email" type="email" required autocomplete="email"></label>
+        <label>Kata sandi admin<input name="password" type="password" required minlength="10" autocomplete="new-password" placeholder="Minimal 10 karakter"></label>
+        <button class="button primary auth-submit">Buat Akun Admin</button>
+        <button class="auth-back" type="button" id="backToLogin">Kembali ke masuk</button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -327,13 +560,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
     </span>
     <div>
-      <span class="text-white font-bold tracking-tight text-base block">Stockly<span class="text-red-500">.</span></span>
-      <span class="text-[11px] font-bold tracking-widest text-gray-400 uppercase block -mt-1">Inventory</span>
+      <span class="brand-name block">Stockly<span class="brand-accent-dot">.</span></span>
+      <span class="brand-sub block">Inventory</span>
     </div>
   </a>
 
   <nav class="nav">
-    <p class="nav-label">MENU UTAMA</p>
+    <p class="nav-label">Menu utama</p>
     <a class="nav-link" href="/overview" data-page="overview">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Beranda</span>
@@ -353,7 +586,7 @@
       <span>Laporan</span>
     </a>
 
-    <p class="nav-label mt-2">LAINNYA</p>
+    <p class="nav-label mt-2">Lainnya</p>
     <a class="nav-link" href="/profile" data-page="profile">
       <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       <span>Profil Toko</span>
@@ -406,6 +639,7 @@
     </div>
   </header>
 
+  <div class="main-sheet">
   <!-- BERANDA PAGE (Simpel & Fokus Stok) -->
   <section class="page" id="page-overview">
     <!-- Bar Filter Ringkas & Tombol Scan Barcode -->
@@ -418,43 +652,43 @@
           </select>
         </div>
         <div class="grid grid-cols-4 sm:flex items-center bg-gray-100 p-0.5 rounded text-xs w-full sm:w-auto" id="datePresetGroup">
-          <button type="button" class="px-2.5 py-1.5 text-center rounded bg-white text-gray-900 font-semibold shadow-sm transition" data-range="today">Hari Ini</button>
+          <button type="button" class="px-2.5 py-1.5 text-center rounded bg-white text-gray-900 font-semibold transition" data-range="today">Hari Ini</button>
           <button type="button" class="px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition" data-range="7d">7 Hari</button>
           <button type="button" class="px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition" data-range="month">Bulan Ini</button>
           <button type="button" class="px-2.5 py-1.5 text-center rounded text-gray-600 hover:text-gray-900 transition" data-range="all">Semua</button>
         </div>
       </div>
 
-      <button type="button" id="quickActionScan" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition shadow-xs shrink-0">
+      <button type="button" id="quickActionScan" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-md transition shrink-0">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
         Scan Barcode
       </button>
     </div>
 
-    <!-- BARIS 1: 4 Angka Ringkas Kondisi Toko -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-      <div class="bg-white border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-gray-300 transition" id="summaryCardProducts" title="Lihat semua barang">
-        <span class="text-xs font-medium text-gray-500 block">Total Barang</span>
-        <strong class="text-2xl font-bold text-gray-900 tabular-nums mt-1 block" id="statProducts">0</strong>
-        <span class="text-[11px] text-gray-400 mt-0.5 block"><span id="prodAllGroups">0</span> kategori barang</span>
+    <!-- BARIS 1: Strip KPI Terbagi Datar -->
+    <div class="kpis mb-4">
+      <div class="kpi kpi-clickable" id="summaryCardProducts" title="Lihat semua barang">
+        <span class="kpi-label">Total Barang</span>
+        <strong class="kpi-value tabular-nums" id="statProducts">0</strong>
+        <span class="kpi-sub"><span id="prodAllGroups">0</span> kategori barang</span>
       </div>
 
-      <div class="bg-white border border-gray-200 rounded-lg p-4">
-        <span class="text-xs font-medium text-gray-500 block">Total Stok Fisik</span>
-        <strong class="text-2xl font-bold text-gray-900 tabular-nums mt-1 block" id="statAvailable">0</strong>
-        <span class="text-[11px] text-gray-400 mt-0.5 block">Unit siap dijual / dipakai</span>
+      <div class="kpi">
+        <span class="kpi-label">Total Stok Fisik</span>
+        <strong class="kpi-value tabular-nums" id="statAvailable">0</strong>
+        <span class="kpi-sub">Unit siap dijual atau dipakai</span>
       </div>
 
-      <div class="bg-white border border-gray-200 rounded-lg p-4 cursor-pointer hover:border-red-200 transition" id="summaryCardLowStock" title="Lihat barang stok menipis atau habis">
-        <span class="text-xs font-medium text-red-600 block">Perlu Restock</span>
-        <strong class="text-2xl font-bold text-red-600 tabular-nums mt-1 block" id="prodLowStock">0</strong>
-        <span class="text-[11px] text-gray-400 mt-0.5 block">Stok menipis atau habis →</span>
+      <div class="kpi kpi-clickable" id="summaryCardLowStock" title="Lihat barang stok menipis atau habis">
+        <span class="kpi-label kpi-danger-text">Perlu Restock</span>
+        <strong class="kpi-value kpi-danger-text tabular-nums" id="prodLowStock">0</strong>
+        <span class="kpi-sub">Stok menipis atau habis →</span>
       </div>
 
-      <div class="bg-white border border-gray-200 rounded-lg p-4">
-        <span class="text-xs font-medium text-gray-500 block">Barang Tersedia</span>
-        <strong class="text-2xl font-bold text-emerald-600 tabular-nums mt-1 block" id="zohoActivePct">0%</strong>
-        <span class="text-[11px] text-gray-400 mt-0.5 block" id="zohoActiveCount">0 dari 0 barang</span>
+      <div class="kpi">
+        <span class="kpi-label">Barang Tersedia</span>
+        <strong class="kpi-value kpi-positive-text tabular-nums" id="zohoActivePct">0%</strong>
+        <span class="kpi-sub" id="zohoActiveCount">0 dari 0 barang</span>
       </div>
     </div>
 
@@ -497,8 +731,8 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-1 p-1 bg-gray-100 rounded-lg mb-3 text-[11px] font-semibold" id="activityTabFilter">
-          <button type="button" class="activity-tab-btn py-1 px-1.5 rounded-md transition text-center bg-white shadow-xs text-gray-900 font-bold" data-activity-filter="all">
+        <div class="grid grid-cols-3 gap-1 p-1 bg-gray-100 rounded-lg mb-3 text-xs font-semibold" id="activityTabFilter">
+          <button type="button" class="activity-tab-btn py-1 px-1.5 rounded-md transition text-center bg-white text-gray-900 font-bold" data-activity-filter="all">
             Semua
           </button>
           <button type="button" class="activity-tab-btn py-1 px-1.5 rounded-md transition text-center text-gray-500 hover:text-gray-900" data-activity-filter="inventory">
@@ -619,46 +853,26 @@
         Unduh Laporan
       </button>
     </div>
-    <div class="report-grid">
-      <section class="panel report-card">
-        <div class="report-head">
-          <span class="report-label">Total Nilai Stok</span>
-          <div class="report-icon green">
-            <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-        </div>
-        <strong id="reportValue" class="tabular-nums">—</strong>
-        <p>Estimasi modal aset stok</p>
+    <div class="kpis mb-5">
+      <section class="kpi">
+        <span class="kpi-label">Total Nilai Stok</span>
+        <strong id="reportValue" class="kpi-value tabular-nums">—</strong>
+        <span class="kpi-sub">Estimasi modal aset stok</span>
       </section>
-      <section class="panel report-card">
-        <div class="report-head">
-          <span class="report-label">Produk di Bawah Batas</span>
-          <div class="report-icon orange">
-            <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          </div>
-        </div>
-        <strong id="reportLow" class="tabular-nums">—</strong>
-        <p>Perlu segera restock</p>
+      <section class="kpi">
+        <span class="kpi-label kpi-danger-text">Produk di Bawah Batas</span>
+        <strong id="reportLow" class="kpi-value kpi-danger-text tabular-nums">—</strong>
+        <span class="kpi-sub">Perlu segera restock</span>
       </section>
-      <section class="panel report-card">
-        <div class="report-head">
-          <span class="report-label">Unit Stok Tersedia</span>
-          <div class="report-icon blue">
-            <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-          </div>
-        </div>
-        <strong id="reportUnits" class="tabular-nums">—</strong>
-        <p>Total fisik seluruh produk</p>
+      <section class="kpi">
+        <span class="kpi-label">Unit Stok Tersedia</span>
+        <strong id="reportUnits" class="kpi-value tabular-nums">—</strong>
+        <span class="kpi-sub">Total fisik seluruh produk</span>
       </section>
-      <section class="panel report-card">
-        <div class="report-head">
-          <span class="report-label">Total Produk Terdaftar</span>
-          <div class="report-icon slate">
-            <svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          </div>
-        </div>
-        <strong id="reportProducts" class="tabular-nums">—</strong>
-        <p>Di semua kategori</p>
+      <section class="kpi">
+        <span class="kpi-label">Total Produk Terdaftar</span>
+        <strong id="reportProducts" class="kpi-value tabular-nums">—</strong>
+        <span class="kpi-sub">Di semua kategori</span>
       </section>
     </div>
     <section class="panel">
@@ -902,7 +1116,7 @@
             <div class="form-field full">
               <label>Logo Toko / Perusahaan</label>
               <div class="flex items-center gap-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                <div id="storeLogoPreviewWrap" class="w-16 h-16 rounded-lg border border-gray-300 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                <div id="storeLogoPreviewWrap" class="w-16 h-16 rounded-lg border border-gray-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
                   <img id="storeLogoPreviewImg" src="" alt="Logo" class="w-full h-full object-contain hidden">
                   <span id="storeLogoPlaceholder" class="text-xs font-bold text-gray-400 text-center px-1">Logo</span>
                 </div>
@@ -910,7 +1124,8 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <input type="file" id="storeLogoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
                     <button type="button" class="button secondary px-3 py-1.5 text-xs font-semibold" id="btnChooseLogo">
-                      📁 Unggah Logo
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      Unggah Logo
                     </button>
                     <button type="button" class="button secondary text-xs font-semibold text-rose-600 hover:bg-rose-50 border-rose-200 hidden" id="btnRemoveLogo">
                       Hapus
@@ -954,19 +1169,19 @@
       <!-- Right Col: Live Kop Dokumen Preview -->
       <div class="flex flex-col gap-4">
         <section class="panel bg-white border border-gray-200 rounded-lg p-4">
-          <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider mb-2">Pratinjau Kop Toko</h3>
-          <p class="text-[11px] text-gray-400 mb-3">Tampilan kepala dokumen usaha Anda:</p>
+          <h3 class="text-xs font-semibold text-gray-900 mb-2">Pratinjau Kop Toko</h3>
+          <p class="text-xs text-gray-500 mb-3">Tampilan kepala dokumen usaha Anda:</p>
           <div class="p-3 bg-gray-50 border border-dashed border-gray-300 rounded text-xs text-gray-700">
             <div class="flex items-start gap-2.5 mb-2">
               <img id="previewStoreLogo" src="" alt="Logo" class="h-10 max-w-[80px] object-contain hidden shrink-0 rounded">
               <div class="min-w-0 flex-1">
-                <strong class="block text-sm text-gray-900" id="previewStoreName">STOCKLY INVENTORY</strong>
-                <span class="block text-[11px] text-gray-600 truncate" id="previewStoreAddress">Jl. Alamat Toko / Gudang Belum Diatur</span>
-                <span class="block text-[11px] text-gray-500" id="previewStorePhone">Telp / WA: -</span>
+                <strong class="block text-sm text-gray-900" id="previewStoreName">Stockly Inventory</strong>
+                <span class="block text-xs text-gray-600 truncate" id="previewStoreAddress">Jl. Alamat Toko / Gudang Belum Diatur</span>
+                <span class="block text-xs text-gray-500" id="previewStorePhone">Telp / WA: -</span>
               </div>
             </div>
             <div class="border-b-2 border-gray-900 my-2"></div>
-            <div class="text-right text-[10px] text-red-600 font-bold uppercase tracking-wider">CONTOH KOP TOKO</div>
+            <div class="text-right text-xs text-red-700 font-semibold">Contoh Kop Toko</div>
           </div>
         </section>
       </div>
@@ -1019,6 +1234,7 @@
     </section>
   </section>
   <footer>© 2026 StocklyInventory · Dibuat &amp; Dikembangkan oleh <strong>Muhammad Febriansyah</strong></footer>
+  </div>
 </main>
 
 <!-- Mobile Bottom Navigation Bar (iOS & Android) -->
