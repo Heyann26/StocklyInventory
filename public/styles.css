@@ -1820,6 +1820,34 @@ tbody tr:hover { background: #faf9f7; }
   outline: none;
 }
 .auth-form input:focus { border-color: var(--primary); }
+.auth-login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -2px;
+}
+.auth-login-options[hidden] { display: none; }
+.auth-form label.auth-remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.auth-form input[type="checkbox"].auth-remember-checkbox {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
 .auth-field-group { display: grid; gap: 5px; }
 .auth-input-box { position: relative; width: 100%; }
 .auth-status-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: none; font-size: 14px; pointer-events: none; }

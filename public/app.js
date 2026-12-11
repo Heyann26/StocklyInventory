@@ -17,11 +17,73 @@ const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 let dashboard = { products: [], sessions: [], activities: [], movements: [], approvals: [], locations: [], stats: {} };
 let toastTimer;
 let currentUser = null, authMode = 'login', serviceWorkerRegistration = null;
+const SAVED_LOGIN_KEY = 'stokly_saved_login';
 
-// Pre-hydrate user session if present in localStorage to eliminate flicker
+function readAuthStorage(key) {
+  return localStorage.getItem(key) || sessionStorage.getItem(key);
+}
+
+function isLocalAuthSession() {
+  return Boolean(localStorage.getItem('stokly_token'));
+}
+
+function writeAuthSession(user, token, remember = true) {
+  const target = remember ? localStorage : sessionStorage;
+  const other = remember ? sessionStorage : localStorage;
+  other.removeItem('stokly_token');
+  other.removeItem('stokly_user');
+  if (token) {
+    target.setItem('stokly_token', token);
+  }
+  if (user) {
+    target.setItem('stokly_user', JSON.stringify(user));
+  }
+}
+
+function clearAuthSession() {
+  localStorage.removeItem('stokly_token');
+  localStorage.removeItem('stokly_user');
+  sessionStorage.removeItem('stokly_token');
+  sessionStorage.removeItem('stokly_user');
+}
+
+function readSavedLoginInfo() {
+  try {
+    const raw = localStorage.getItem(SAVED_LOGIN_KEY);
+    if (!raw) return { remember: true, identifier: '' };
+    const parsed = JSON.parse(raw);
+    return {
+      remember: parsed?.remember !== false,
+      identifier: String(parsed?.identifier || '')
+    };
+  } catch (e) {
+    return { remember: true, identifier: '' };
+  }
+}
+
+function saveLoginInfo(identifier, remember) {
+  try {
+    localStorage.setItem(SAVED_LOGIN_KEY, JSON.stringify({
+      remember: Boolean(remember),
+      identifier: remember ? String(identifier || '').trim() : ''
+    }));
+  } catch (e) {}
+}
+
+function applySavedLoginInfo() {
+  const saved = readSavedLoginInfo();
+  const checkbox = $('#rememberLoginCheckbox');
+  const emailInput = $('#authForm [name="email"]');
+  if (checkbox) checkbox.checked = saved.remember;
+  if (authMode === 'login' && emailInput && !emailInput.value && saved.remember && saved.identifier) {
+    emailInput.value = saved.identifier;
+  }
+}
+
+// Pre-hydrate user session if present in localStorage or sessionStorage to eliminate flicker
 try {
-  const cachedUserStr = localStorage.getItem('stokly_user');
-  const cachedToken = localStorage.getItem('stokly_token');
+  const cachedUserStr = readAuthStorage('stokly_user');
+  const cachedToken = readAuthStorage('stokly_token');
   if (cachedToken && cachedUserStr) {
     currentUser = JSON.parse(cachedUserStr);
     currentUser.token = cachedToken;
@@ -44,7 +106,7 @@ let activeExpFilter = 'all'; // 'all' (<60d) or 'urgent' (<30d)
 let activeMoversTab = 'top'; // 'top' or 'worst'
 
 async function api(url, options = {}) {
-  const token = localStorage.getItem('stokly_token');
+  const token = readAuthStorage('stokly_token');
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -57,8 +119,7 @@ async function api(url, options = {}) {
   if (!response.ok) {
     if (response.status === 401 && !url.includes('/api/auth/status') && !url.includes('/api/auth/login')) {
       if (currentUser) {
-        localStorage.removeItem('stokly_token');
-        localStorage.removeItem('stokly_user');
+        clearAuthSession();
         currentUser = null;
         showAuth();
         showAuthMessage('Sesi Anda berakhir. Silakan masuk kembali.');
@@ -1653,9 +1714,8 @@ $('#storeProfileForm')?.addEventListener('submit', async e => {
       currentUser = { ...currentUser, ...res.user };
       if (res.token) {
         currentUser.token = res.token;
-        localStorage.setItem('stokly_token', res.token);
       }
-      localStorage.setItem('stokly_user', JSON.stringify(currentUser));
+      writeAuthSession(currentUser, currentUser.token, isLocalAuthSession() || !sessionStorage.getItem('stokly_token'));
       await enterApp(currentUser, false);
       updateStorePreview(currentUser);
       updateStoreLogoUI(currentUser.storeLogo);
@@ -1977,6 +2037,14 @@ function setAuthMode(mode) {
     if ($('#authEmailLabel span')) $('#authEmailLabel span').textContent = registration ? 'Alamat Email (Gmail / Email Akun)' : 'Email atau Nama Pengguna';
     if ($('#authEmailLabel input')) $('#authEmailLabel input').placeholder = registration ? 'nama@gmail.com' : 'nama@email.com atau nama akun';
     if ($('#forgotPasswordWrap')) $('#forgotPasswordWrap').hidden = registration;
+    const saved = readSavedLoginInfo();
+    const emailInput = $('#authForm [name="email"]');
+    if (registration && emailInput && saved.identifier && emailInput.value === saved.identifier) {
+      emailInput.value = '';
+    }
+    if (!registration) {
+      applySavedLoginInfo();
+    }
     $$('[data-auth-mode]').forEach(tab => tab.classList.toggle('selected', tab.dataset.authMode === mode));
   }
   showAuthMessage('');
@@ -2047,10 +2115,8 @@ function openAccountSwitcherModal() {
 async function enterApp(user, shouldRefresh = true) {
   if (!user) return;
   currentUser = user;
-  if (user?.token) {
-    localStorage.setItem('stokly_token', user.token);
-  }
-  localStorage.setItem('stokly_user', JSON.stringify(user));
+  const persistInLocal = isLocalAuthSession() || !sessionStorage.getItem('stokly_token');
+  writeAuthSession(user, user?.token, persistInLocal);
   const isAdmin = user.role?.toLowerCase() === 'admin';
   document.body.classList.remove('auth-required');
   closeAuthModal();
@@ -2089,8 +2155,9 @@ function switchToSetup(show) {
 }
 
 async function initializeApp() {
-  const cachedToken = localStorage.getItem('stokly_token');
-  const cachedUserStr = localStorage.getItem('stokly_user');
+  applySavedLoginInfo();
+  const cachedToken = readAuthStorage('stokly_token');
+  const cachedUserStr = readAuthStorage('stokly_user');
   let hasValidLocalSession = false;
 
   if (cachedToken && cachedUserStr) {
@@ -2244,6 +2311,12 @@ $('#authNameInput')?.addEventListener('input', e => {
   }, 250);
 });
 
+$('#rememberLoginCheckbox')?.addEventListener('change', e => {
+  const checked = Boolean(e.target.checked);
+  const typed = $('#authForm [name="email"]')?.value || '';
+  saveLoginInfo(checked ? typed : '', checked);
+});
+
 $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.currentTarget;
@@ -2252,6 +2325,7 @@ $('#authForm').addEventListener('submit', async e => {
 
   const isRegister = authMode === 'register';
   const defaultLabel = isRegister ? 'Buat Akun Baru' : 'Masuk ke Beranda';
+  const rememberLogin = $('#rememberLoginCheckbox') ? Boolean($('#rememberLoginCheckbox').checked) : true;
   const data = Object.fromEntries(new FormData(form));
   const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
   const startedAt = performance.now();
@@ -2262,7 +2336,9 @@ $('#authForm').addEventListener('submit', async e => {
   try {
     if (!isRegister) {
       delete data.name;
+      data.remember = rememberLogin;
     } else {
+      delete data.remember;
       const isAvail = await checkUsername(data.name);
       if (!isAvail) {
         showAuthMessage('Nama pengguna sudah dipakai. Silakan pilih salah satu opsi saran nama.');
@@ -2272,10 +2348,13 @@ $('#authForm').addEventListener('submit', async e => {
     }
 
     const result = await api(endpoint, { method: 'POST', body: JSON.stringify(data) });
-    if (result.token) localStorage.setItem('stokly_token', result.token);
+    const shouldPersist = isRegister ? true : rememberLogin;
+    saveLoginInfo(isRegister ? (result.user?.email || data.email) : data.email, shouldPersist);
+    writeAuthSession(result.user, result.token, shouldPersist);
     setAuthButtonLoading(submitBtn, true, 'Membuka beranda...');
     await waitMinAuthPause(startedAt);
     form.reset();
+    applySavedLoginInfo();
     await enterApp(result.user);
     toast(`Selamat datang, ${result.user.name}.`);
   } catch (error) {
@@ -2312,7 +2391,7 @@ $('#adminSetupForm').addEventListener('submit', async e => {
 
   try {
     const result = await api('/api/auth/setup', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-    if (result.token) localStorage.setItem('stokly_token', result.token);
+    writeAuthSession(result.user, result.token, true);
     setAuthButtonLoading(submitBtn, true, 'Membuka beranda...');
     await waitMinAuthPause(startedAt);
     await enterApp(result.user);
@@ -2329,16 +2408,14 @@ async function logout(event) {
   event?.stopPropagation();
   try {
     await api('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-    localStorage.removeItem('stokly_token');
-    localStorage.removeItem('stokly_user');
+    clearAuthSession();
     currentUser = null;
     history.pushState(null, '', '/');
     showAuth();
     setAuthMode('login');
     toast('Anda sudah keluar.');
   } catch (error) {
-    localStorage.removeItem('stokly_token');
-    localStorage.removeItem('stokly_user');
+    clearAuthSession();
     currentUser = null;
     history.pushState(null, '', '/');
     showAuth();
@@ -2557,7 +2634,11 @@ function openAuthModal(mode = 'login', storeHint = '') {
     $('#authNameInput').value = storeHint.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   }
   setTimeout(() => {
-    const focusEl = mode === 'register' ? $('#authNameInput') : $('#authForm [name="email"]');
+    const emailEl = $('#authForm [name="email"]');
+    const passEl = $('#authForm [name="password"]');
+    const focusEl = mode === 'register'
+      ? $('#authNameInput')
+      : (emailEl?.value ? passEl : emailEl);
     focusEl?.focus();
   }, 50);
 }
