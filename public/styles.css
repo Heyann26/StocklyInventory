@@ -35,6 +35,7 @@
   --font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Legacy alias variables used by JS/inline utilities */
   --line: var(--border);
@@ -306,16 +307,6 @@ svg {
 .reveal-up {
   animation: lineRise 700ms var(--ease-out) 160ms both;
 }
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
-}
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 /* Live Interactive Product Stage (data-ui — Bright Cool Slate L-Frame + Layered Sheet) */
 .landing-stage {
   background: var(--chrome);
@@ -1023,6 +1014,22 @@ svg {
   font-size: 22px;
   margin-top: auto;
   align-self: flex-end;
+}
+
+/* Choreographed Upward Scroll-Rise (Placed after section rules so nothing overrides it) */
+#authScreen [data-reveal] {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 700ms var(--ease-expo), transform 700ms var(--ease-expo), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition-delay: calc(var(--stagger, 0) * 45ms), calc(var(--stagger, 0) * 45ms), 0ms, 0ms, 0ms;
+  will-change: opacity, transform;
+}
+#authScreen [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.landing-stage {
+  will-change: transform;
 }
 
 /* Auth Modal Overlay inside Landing */
@@ -1992,7 +1999,8 @@ main footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .reveal-line, .reveal-up { animation: none !important; }
+  .landing-checks li[data-reveal] { opacity: 1 !important; transform: none !important; }
 }
 
 /* ========================================================

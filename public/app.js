@@ -2816,10 +2816,31 @@ function initLandingPage() {
   });
   renderFaqs();
 
-  // 5. Scroll Reveal for Section Elements
-  const revealEls = $$('.landing-checks li, .landing-section .section-intro, .cmd-shell, .stages-copy, .stage-preview, .faq-questions, .faq-answer-pane, .cta-copy, .cta-dialog, .footer-tile');
-  revealEls.forEach(el => el.setAttribute('data-reveal', ''));
+  // 5. Choreographed Upward Scroll-Rise & Hero Stage Lift
+  const revealGroups = [
+    $$('.landing-checks li'),
+    $$('#kemampuan .section-intro, #kemampuan .cmd-search-wrap, #kemampuan .cmd-item'),
+    $$('#alur-opname .stages-copy, #alur-opname .stage-preview'),
+    $$('#tanya-jawab .faq-questions h2, #tanya-jawab .faq-q-btn, #tanya-jawab .faq-answer-pane'),
+    $$('.landing-cta-band .cta-copy, .landing-cta-band .cta-dialog'),
+    $$('.landing-footer .footer-tile')
+  ];
+  const revealEls = [];
+  revealGroups.forEach(group => {
+    group.forEach((el, idx) => {
+      el.setAttribute('data-reveal', '');
+      el.style.setProperty('--stagger', String(Math.min(idx, 5)));
+      revealEls.push(el);
+    });
+  });
+
   if ('IntersectionObserver' in window) {
+    // Pastikan elemen di layar awal langsung tampak pada frame pertama
+    revealEls.forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight) {
+        el.classList.add('is-visible');
+      }
+    });
     const obs = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -2827,10 +2848,33 @@ function initLandingPage() {
           obs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.04 });
     revealEls.forEach(el => obs.observe(el));
   } else {
     revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // Smooth subtle upward glide on the hero app stage when scrolling down
+  const stageEl = $('.landing-stage');
+  if (stageEl) {
+    let ticking = false;
+    const updateHeroLift = () => {
+      ticking = false;
+      if (!document.body.classList.contains('auth-required')) return;
+      const y = window.scrollY;
+      if (y <= 2) {
+        stageEl.style.transform = '';
+        return;
+      }
+      const lift = -(Math.min(y, 420) * 0.09);
+      stageEl.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0)`;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateHeroLift);
+      }
+    }, { passive: true });
   }
 }
 
