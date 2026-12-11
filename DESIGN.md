@@ -12,7 +12,13 @@ Proyek ini menggabungkan dua mode dalam satu palet dan satu keluarga huruf:
    - *Ide inti*: Produk menunjukkan cara kerjanya langsung di halaman depan melalui fragmen antarmuka interaktif (`data-ui`) berskala nyata, bukan kolase gambar pasif atau klaim pemasaran kosong.
    - *Inspirasi struktur*: Header bersih, hero terpusat dengan CTA jelas + pratinjau aplikasi interaktif di bawahnya, diikuti daftar kemampuan interaktif, simulasi 4 tahap Stock Opname berbasis slider, tanya jawab berindeks, dan langkah awal langsung ke akun — dengan identitas visual Stockly sendiri (merah crimson + batu hangat), **tanpa** palet biru-kuning maupun elemen dekoratif kloningan.
 2. **Layar Aplikasi (`Beranda`, `Data Barang`, `Stock Opname`, `Laporan`, `Profil Toko`, `Kritik & Saran`, `Admin`, `Pengaturan`)** — Mode **App Screen (`framed-sheet`)**:
-   - *Ide inti*: Chrome aplikasi membentuk bingkai huruf **L** berwarna abu-batu netral (`#f4f5f7`) yang menyatukan sidebar dan topbar **tanpa garis pemisah di antara keduanya**. Area kerja utama duduk di atas lembar putih bersih (`#ffffff`) dengan jarak `8px` dari tepi kanan dan bawah, sudut `16px`, tepi `1px solid #e4e6eb`, dan **tanpa bayangan**.
+   - *Ide inti*: Chrome aplikasi membentuk bingkai huruf **L** gelap kontras tinggi (**Obsidian Charcoal `#17181c`**) yang menyatukan sidebar dan topbar **tanpa garis pemisah di antara keduanya**. Area kerja utama duduk di atas lembar putih bersih (`#ffffff`) dengan jarak `8px` dari tepi kanan dan bawah, sudut `16px`, tepi `1px solid #e4e6eb`, dan **tanpa bayangan**.
+3. **Bab Warna Halaman Publik (*Colour Fields*):**
+   - **Hero (`#preview`)**: Latar **Deep Stockly Carmine (`#9c1220`)** yang tegas untuk blok pembuka + tipografi putih bersih, membelah secara presisi ke latar putih di bawah fragmen pratinjau interaktif.
+   - **Kemampuan (`#kemampuan`)**: Latar putih bersih (`#ffffff`) dengan sorotan merah penuh saat baris dipilih.
+   - **Alur Opname (`#alur-opname`)**: Latar **Mineral Sage (`#dce5df`)** sebagai jeda visual yang tenang di antara merah dan gelap.
+   - **Tanya Jawab (`#tanya-jawab`)**: Latar putih bersih (`#ffffff`).
+   - **CTA & Footer**: Latar **Obsidian Ink (`#141413`)** dan ubin aksen merah Stockly (`#c81e1e`).
 
 ---
 
@@ -22,10 +28,13 @@ Warna dikunci agar merek tetap dikenali sebagai **Stockly** sambil menjaga area 
 
 | Token | Nilai Hex | Peran |
 | --- | --- | --- |
-| `--ground` | `#f4f5f7` | Latar luar & chrome L-frame (sidebar + topbar) |
-| `--surface` | `#ffffff` | Lembar kerja utama & panel datar |
-| `--raised` | `#eceef1` | Bidang interaktif sekunder, hover baris nav, input well |
-| `--active` | `#fef2f2` | Item navigasi aktif (dipadukan teks `--accent-ink`) |
+| `--chrome` | `#17181c` | Bingkai L-frame sidebar & topbar aplikasi |
+| `--hero-field` | `#9c1220` | Bidang warna utama pembuka halaman publik (Stockly Carmine) |
+| `--sage-field` | `#dce5df` | Bidang warna bab Alur Opname |
+| `--ground` | `#f4f5f7` | Latar permukaan lembut di dalam lembar putih |
+| `--surface` | `#ffffff` | Lembar kerja utama & kartu pratinjau |
+| `--raised` | `#eceef1` | Bidang interaktif sekunder |
+| `--active` | `#fef2f2` | Item navigasi aktif & tint peringatan |
 | `--border` | `#e4e6eb` | Garis tepi lembar kerja, kartu datar, dan input |
 | `--rule` | `#eff0f3` | Pemisah baris tabel horizontal |
 | `--control` | `#d0d4dc` | Garis tombol sekunder & input interaktif |
@@ -62,9 +71,9 @@ Warna dikunci agar merek tetap dikenali sebagai **Stockly** sambil menjaga area 
 ## 4. Layout & Komponen
 
 * **Shell Desktop (`>= 960px`):**
-  * Sidebar kiri lebar `232px` dengan latar `--ground` (`#f4f5f7`), tanpa border kanan.
-  * Topbar tinggi `52px` di atas `--ground` (`#f4f5f7`), tanpa border bawah.
-  * `.main-sheet` membungkus konten halaman dengan `background: var(--surface)`, `border: 1px solid var(--border)`, `border-radius: 16px`, `margin: 0 8px 8px 0`, `padding: 24px`, tanpa bayangan.
+  * Sidebar kiri lebar `232px` dengan latar `--chrome` (`#17181c`), tanpa border kanan.
+  * Topbar tinggi `52px` di atas `--chrome` (`#17181c`), tanpa border bawah.
+  * `.main-sheet` membungkus konten halaman dengan `background: var(--surface)`, `border: 1px solid #2b2d34`, `border-radius: 16px`, `margin: 0 8px 8px 0`, `padding: 24px`, tanpa bayangan.
 * **Shell Mobile (`<= 959px`):**
   * L-frame menyatu menjadi kanvas putih penuh dengan topbar `52px` dan navigasi bawah datar (`1px solid var(--border)`, tanpa *backdrop-filter blur*).
 * **Strip KPI (Beranda & Laporan):**
