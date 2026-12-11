@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#9c1220">
+  <meta name="theme-color" content="#14161a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="icon" href="/favicon-red.ico?v=3" sizes="any">
@@ -324,19 +324,19 @@
             </div>
 
             <div class="demo-kpi-strip" id="demoKpiStrip">
-              <div class="demo-kpi">
+              <div class="demo-kpi kpi--cobalt">
                 <span>Jenis Barang</span>
                 <strong id="demoStatCount">4</strong>
               </div>
-              <div class="demo-kpi">
+              <div class="demo-kpi kpi--teal">
                 <span>Total Stok Fisik</span>
                 <strong id="demoStatUnits">168</strong>
               </div>
-              <div class="demo-kpi">
+              <div class="demo-kpi kpi--crimson">
                 <span>Perlu Restock</span>
                 <strong class="text-crimson" id="demoStatLow">2</strong>
               </div>
-              <div class="demo-kpi">
+              <div class="demo-kpi kpi--emerald">
                 <span>Kesiapan Stok</span>
                 <strong class="text-emerald" id="demoStatReady">50%</strong>
               </div>
@@ -364,7 +364,7 @@
   </section>
 
   <!-- Section 1: Giant Command List Kemampuan -->
-  <section class="landing-section" id="kemampuan">
+  <section class="landing-section bg-mist" id="kemampuan">
     <div class="landing-container">
       <div class="section-intro">
         <h2>Semua Pekerjaan Gudang dalam Satu Menu</h2>
@@ -403,7 +403,7 @@
   </section>
 
   <!-- Section 3: Tanya Jawab Berindeks -->
-  <section class="landing-section" id="tanya-jawab">
+  <section class="landing-section bg-pearl" id="tanya-jawab">
     <div class="landing-container">
       <div class="faq-split">
         <div class="faq-questions">
@@ -665,27 +665,27 @@
       </button>
     </div>
 
-    <!-- BARIS 1: Strip KPI Terbagi Datar -->
+    <!-- BARIS 1: Strip KPI Terbagi dengan Warna Semantik -->
     <div class="kpis mb-4">
-      <div class="kpi kpi-clickable" id="summaryCardProducts" title="Lihat semua barang">
+      <div class="kpi kpi--cobalt kpi-clickable" id="summaryCardProducts" title="Lihat semua barang">
         <span class="kpi-label">Total Barang</span>
         <strong class="kpi-value tabular-nums" id="statProducts">0</strong>
         <span class="kpi-sub"><span id="prodAllGroups">0</span> kategori barang</span>
       </div>
 
-      <div class="kpi">
+      <div class="kpi kpi--teal">
         <span class="kpi-label">Total Stok Fisik</span>
         <strong class="kpi-value tabular-nums" id="statAvailable">0</strong>
         <span class="kpi-sub">Unit siap dijual atau dipakai</span>
       </div>
 
-      <div class="kpi kpi-clickable" id="summaryCardLowStock" title="Lihat barang stok menipis atau habis">
+      <div class="kpi kpi--crimson kpi-clickable" id="summaryCardLowStock" title="Lihat barang stok menipis atau habis">
         <span class="kpi-label kpi-danger-text">Perlu Restock</span>
         <strong class="kpi-value kpi-danger-text tabular-nums" id="prodLowStock">0</strong>
         <span class="kpi-sub">Stok menipis atau habis →</span>
       </div>
 
-      <div class="kpi">
+      <div class="kpi kpi--emerald">
         <span class="kpi-label">Barang Tersedia</span>
         <strong class="kpi-value kpi-positive-text tabular-nums" id="zohoActivePct">0%</strong>
         <span class="kpi-sub" id="zohoActiveCount">0 dari 0 barang</span>
@@ -854,22 +854,22 @@
       </button>
     </div>
     <div class="kpis mb-5">
-      <section class="kpi">
+      <section class="kpi kpi--cobalt">
         <span class="kpi-label">Total Nilai Stok</span>
         <strong id="reportValue" class="kpi-value tabular-nums">—</strong>
         <span class="kpi-sub">Estimasi modal aset stok</span>
       </section>
-      <section class="kpi">
+      <section class="kpi kpi--crimson">
         <span class="kpi-label kpi-danger-text">Produk di Bawah Batas</span>
         <strong id="reportLow" class="kpi-value kpi-danger-text tabular-nums">—</strong>
         <span class="kpi-sub">Perlu segera restock</span>
       </section>
-      <section class="kpi">
+      <section class="kpi kpi--teal">
         <span class="kpi-label">Unit Stok Tersedia</span>
         <strong id="reportUnits" class="kpi-value tabular-nums">—</strong>
         <span class="kpi-sub">Total fisik seluruh produk</span>
       </section>
-      <section class="kpi">
+      <section class="kpi kpi--emerald">
         <span class="kpi-label">Total Produk Terdaftar</span>
         <strong id="reportProducts" class="kpi-value tabular-nums">—</strong>
         <span class="kpi-sub">Di semua kategori</span>

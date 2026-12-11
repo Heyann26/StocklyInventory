@@ -12,13 +12,14 @@ Proyek ini menggabungkan dua mode dalam satu palet dan satu keluarga huruf:
    - *Ide inti*: Produk menunjukkan cara kerjanya langsung di halaman depan melalui fragmen antarmuka interaktif (`data-ui`) berskala nyata, bukan kolase gambar pasif atau klaim pemasaran kosong.
    - *Inspirasi struktur*: Header bersih, hero terpusat dengan CTA jelas + pratinjau aplikasi interaktif di bawahnya, diikuti daftar kemampuan interaktif, simulasi 4 tahap Stock Opname berbasis slider, tanya jawab berindeks, dan langkah awal langsung ke akun — dengan identitas visual Stockly sendiri (merah crimson + batu hangat), **tanpa** palet biru-kuning maupun elemen dekoratif kloningan.
 2. **Layar Aplikasi (`Beranda`, `Data Barang`, `Stock Opname`, `Laporan`, `Profil Toko`, `Kritik & Saran`, `Admin`, `Pengaturan`)** — Mode **App Screen (`framed-sheet`)**:
-   - *Ide inti*: Chrome aplikasi membentuk bingkai huruf **L** gelap kontras tinggi (**Obsidian Charcoal `#17181c`**) yang menyatukan sidebar dan topbar **tanpa garis pemisah di antara keduanya**. Area kerja utama duduk di atas lembar putih bersih (`#ffffff`) dengan jarak `8px` dari tepi kanan dan bawah, sudut `16px`, tepi `1px solid #e4e6eb`, dan **tanpa bayangan**.
-3. **Bab Warna Halaman Publik (*Colour Fields*):**
-   - **Hero (`#preview`)**: Latar **Deep Stockly Carmine (`#9c1220`)** yang tegas untuk blok pembuka + tipografi putih bersih, membelah secara presisi ke latar putih di bawah fragmen pratinjau interaktif.
-   - **Kemampuan (`#kemampuan`)**: Latar putih bersih (`#ffffff`) dengan sorotan merah penuh saat baris dipilih.
-   - **Alur Opname (`#alur-opname`)**: Latar **Mineral Sage (`#dce5df`)** sebagai jeda visual yang tenang di antara merah dan gelap.
-   - **Tanya Jawab (`#tanya-jawab`)**: Latar putih bersih (`#ffffff`).
-   - **CTA & Footer**: Latar **Obsidian Ink (`#141413`)** dan ubin aksen merah Stockly (`#c81e1e`).
+   - *Ide inti*: Chrome aplikasi membentuk bingkai huruf **L** gelap kontras tinggi (**Obsidian Ink `#14161a`**) yang menyatukan sidebar dan topbar **tanpa garis pemisah di antara keduanya**. Area kerja utama duduk di atas lembar mist lembut (`#f1f3f6`) dengan jarak `8px` dari tepi kanan dan bawah, sudut `16px`, tepi `1px solid #262932`, sehingga setiap kartu putih (`#ffffff`) dan KPI berwarna semantik tampil menonjol **tanpa bayangan**.
+3. **Bab Warna Halaman Publik (*Colour Fields* — Tanpa Kesan Bendera Merah-Putih):**
+   - **Logo Merek**: Kubus merah `#dc2626` dengan ikon kubus putih dipertahankan konsisten di header publik, modal akun, dan sidebar aplikasi.
+   - **Hero (`#preview`)**: Latar **Obsidian Ink (`#14161a`)** yang tegas dengan tipografi putih dan tombol merah Stockly, membelah ke latar **Cool Steel Mist (`#e8ebf0`)** di bawah fragmen pratinjau aplikasi.
+   - **Kemampuan (`#kemampuan`)**: Latar **Cool Steel Mist (`#e8ebf0`)** dengan sorotan merah Stockly `#dc2626` saat baris dipilih.
+   - **Alur Opname (`#alur-opname`)**: Latar **Warehouse Teal (`#134e4a`)** dengan teks putih-mint dan kartu pratinjau putih.
+   - **Tanya Jawab (`#tanya-jawab`)**: Latar **Warm Pearl (`#f0efec`)** dengan panel jawaban putih.
+   - **CTA & Footer**: Latar **Obsidian Ink (`#14161a`)** dengan ubin aksen **Warehouse Teal (`#0f766e`)**.
 
 ---
 
@@ -28,20 +29,22 @@ Warna dikunci agar merek tetap dikenali sebagai **Stockly** sambil menjaga area 
 
 | Token | Nilai Hex | Peran |
 | --- | --- | --- |
-| `--chrome` | `#17181c` | Bingkai L-frame sidebar & topbar aplikasi |
-| `--hero-field` | `#9c1220` | Bidang warna utama pembuka halaman publik (Stockly Carmine) |
-| `--sage-field` | `#dce5df` | Bidang warna bab Alur Opname |
-| `--ground` | `#f4f5f7` | Latar permukaan lembut di dalam lembar putih |
-| `--surface` | `#ffffff` | Lembar kerja utama & kartu pratinjau |
+| `--chrome` | `#14161a` | Bingkai L-frame sidebar/topbar & latar pembuka hero |
+| `--teal-field` | `#134e4a` | Bidang warna bab Alur Opname (Warehouse Teal) |
+| `--mist-field` | `#e8ebf0` | Latar Cool Steel Mist pada bab Kemampuan |
+| `--pearl-field` | `#f0efec` | Latar Warm Pearl pada bab Tanya Jawab |
+| `--sheet-bg` | `#f1f3f6` | Dasar lembar kerja aplikasi agar kartu putih menonjol |
+| `--ground` | `#f4f5f7` | Latar permukaan lembut di dalam komponen |
+| `--surface` | `#ffffff` | Kartu, panel datar, & kotak dialog |
 | `--raised` | `#eceef1` | Bidang interaktif sekunder |
-| `--active` | `#fef2f2` | Item navigasi aktif & tint peringatan |
-| `--border` | `#e4e6eb` | Garis tepi lembar kerja, kartu datar, dan input |
-| `--rule` | `#eff0f3` | Pemisah baris tabel horizontal |
-| `--control` | `#d0d4dc` | Garis tombol sekunder & input interaktif |
+| `--active` | `#fef2f2` | Tint peringatan & aksi merah |
+| `--border` | `#e2e5ec` | Garis tepi panel dan input |
+| `--rule` | `#eef0f4` | Pemisah baris tabel horizontal |
+| `--control` | `#cfd4de` | Garis tombol sekunder & input interaktif |
 | `--text` | `#141413` | Teks utama, angka KPI, judul halaman |
 | `--muted` | `#52565e` | Teks pendukung, label tabel, subjudul |
 | `--faint` | `#6c7079` | Metadata, satuan angka, placeholder |
-| `--accent` | `#c81e1e` | Aksi utama, fokus, indikator status aktif, stok kritis |
+| `--accent` | `#dc2626` | Logo kubus Stockly, tombol aksi utama, status kritis |
 | `--accent-hover` | `#a61616` | Kondisi hover tombol utama |
 | `--accent-soft` | `#fef2f2` | Tint lembut untuk sorotan merek & peringatan stok |
 | `--accent-ink` | `#7f1d1d` | Teks kontras tinggi di atas `--accent-soft` |

@@ -1,26 +1,27 @@
 /* StocklyInventory Design System — Lihat DESIGN.md */
 :root {
-  --chrome: #17181c;
-  --chrome-hover: #23252c;
-  --chrome-border: #2a2c34;
-  --hero-field: #9c1220;
-  --hero-field-hover: #830e1a;
-  --hero-ink-muted: #fce7e9;
-  --sage-field: #dce5df;
-  --sage-ink: #111a15;
-  --sage-muted: #2f3e35;
+  --chrome: #14161a;
+  --chrome-hover: #21242b;
+  --chrome-border: #282c34;
+  --teal-field: #134e4a;
+  --teal-accent: #0f766e;
+  --teal-accent-hover: #115e59;
+  --teal-ink-muted: #ccfbf1;
+  --mist-field: #e8ebf0;
+  --pearl-field: #f0efec;
+  --sheet-bg: #f1f3f6;
   --ground: #f4f5f7;
   --surface: #ffffff;
   --raised: #eceef1;
   --active: #fef2f2;
-  --border: #e4e6eb;
-  --rule: #eff0f3;
-  --control: #d0d4dc;
+  --border: #e2e5ec;
+  --rule: #eef0f4;
+  --control: #cfd4de;
   --ink: #141413;
   --muted: #52565e;
   --faint: #6c7079;
-  --primary: #c81e1e;
-  --primary-hover: #a61616;
+  --primary: #dc2626;
+  --primary-hover: #b91c1c;
   --primary-light: #fef2f2;
   --primary-ink: #7f1d1d;
   --positive: #1f7a4c;
@@ -116,9 +117,9 @@ svg {
   padding: 0 24px;
 }
 
-/* Top Navigation Bar (Sits inside Deep Carmine Opening Field) */
+/* Top Navigation Bar (Obsidian — Logo Kubus Merah Tetap Asli) */
 .landing-nav {
-  background: var(--hero-field);
+  background: var(--chrome);
   position: relative;
   z-index: 30;
 }
@@ -137,8 +138,8 @@ svg {
   color: #ffffff;
 }
 .landing-brand .brand-mark {
-  background: #ffffff;
-  color: var(--hero-field);
+  background: var(--primary);
+  color: #ffffff;
 }
 .landing-brand-text {
   font-size: 20px;
@@ -147,7 +148,7 @@ svg {
   color: #ffffff;
 }
 .landing-brand-text span {
-  color: #ffd5d9;
+  color: #f87171;
 }
 .landing-links {
   display: flex;
@@ -156,7 +157,7 @@ svg {
 }
 .landing-links a {
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.86);
+  color: #cbd5e1;
   font-size: 15px;
   font-weight: 500;
   transition: color 150ms ease;
@@ -195,15 +196,15 @@ svg {
 }
 .landing-nav .btn-solid,
 .landing-hero .btn-solid {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: var(--hero-field);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 .landing-nav .btn-solid:hover,
 .landing-hero .btn-solid:hover {
-  background: #fce7e9;
-  border-color: #fce7e9;
-  color: #700a14;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #ffffff;
 }
 .btn-solid:active,
 .btn-outline:active {
@@ -221,12 +222,12 @@ svg {
 .landing-nav .btn-outline,
 .landing-hero .btn-outline {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
 }
 .landing-nav .btn-outline:hover,
 .landing-hero .btn-outline:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--chrome-hover);
   border-color: #ffffff;
 }
 .btn-solid.lg,
@@ -240,11 +241,11 @@ svg {
   height: 44px;
 }
 
-/* Hero Section — Carmine Field Splitting Cleanly Into White */
+/* Hero Section — Obsidian Ink Membelah ke Cool Steel Mist */
 .landing-hero {
   position: relative;
   padding: 52px 0 64px;
-  background: var(--hero-field);
+  background: var(--chrome);
   color: #ffffff;
 }
 .landing-hero::after {
@@ -254,7 +255,7 @@ svg {
   right: 0;
   bottom: 0;
   height: 220px;
-  background: var(--surface);
+  background: var(--mist-field);
   z-index: 0;
 }
 .landing-hero > .landing-container {
@@ -282,7 +283,7 @@ svg {
   max-width: 56ch;
   font-size: 17px;
   line-height: 1.55;
-  color: var(--hero-ink-muted);
+  color: #d1d5db;
 }
 .landing-cta-row {
   display: flex;
@@ -302,7 +303,7 @@ svg {
   gap: 24px;
   flex-wrap: wrap;
   font-size: 14px;
-  color: #ffffff;
+  color: #e5e7eb;
 }
 .landing-checks li {
   display: inline-flex;
@@ -312,7 +313,7 @@ svg {
 .landing-checks svg {
   width: 16px;
   height: 16px;
-  color: #ffd5d9;
+  color: #34d399;
 }
 
 /* Motion Reveal */
@@ -416,7 +417,7 @@ svg {
 }
 
 .demo-sheet {
-  background: var(--surface);
+  background: var(--sheet-bg);
   border: 1px solid var(--chrome-border);
   border-radius: 12px;
   padding: 20px;
@@ -472,12 +473,19 @@ svg {
   border-radius: 10px;
   margin-bottom: 16px;
   background: var(--surface);
+  overflow: hidden;
 }
 .demo-kpi {
   padding: 12px 14px;
 }
 .demo-kpi + .demo-kpi {
   border-left: 1px solid var(--border);
+}
+.demo-table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 .demo-kpi span {
   display: block;
@@ -538,9 +546,6 @@ svg {
   font-weight: 600;
 }
 
-.demo-table-wrap {
-  overflow-x: auto;
-}
 .demo-table {
   width: 100%;
   border-collapse: collapse;
@@ -596,27 +601,45 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-/* Landing Sections */
+/* Landing Sections (Multi-Chapter Colour Fields) */
 .landing-section {
   padding: 88px 0;
   background: var(--surface);
 }
+.landing-section.bg-mist {
+  background: var(--mist-field);
+}
+.landing-section.bg-mist .cmd-search-wrap {
+  background: var(--surface);
+}
+.landing-section.bg-mist .cmd-item:hover {
+  background: var(--surface);
+}
 .landing-section.bg-tint {
-  background: var(--sage-field);
-  color: var(--sage-ink);
+  background: var(--teal-field);
+  color: #ffffff;
 }
 .landing-section.bg-tint .stages-copy h2 {
-  color: var(--sage-ink);
+  color: #ffffff;
 }
 .landing-section.bg-tint .stages-copy p {
-  color: var(--sage-muted);
+  color: var(--teal-ink-muted);
 }
 .landing-section.bg-tint .stage-slider-box {
   background: var(--surface);
+  color: var(--ink);
 }
 .landing-section.bg-tint .stage-labels button.active {
-  background: var(--sage-field);
-  color: var(--sage-ink);
+  background: #ccfbf1;
+  color: var(--teal-field);
+}
+.landing-section.bg-pearl {
+  background: var(--pearl-field);
+}
+.landing-section.bg-pearl .faq-q-btn:hover,
+.landing-section.bg-pearl .faq-q-btn.active,
+.landing-section.bg-pearl .faq-answer-pane {
+  background: var(--surface);
 }
 .section-intro {
   max-width: 640px;
@@ -681,7 +704,7 @@ svg {
   background: var(--ground);
 }
 .cmd-item.selected {
-  background: var(--hero-field);
+  background: var(--teal-field);
   color: #ffffff;
 }
 .cmd-item-head {
@@ -783,6 +806,7 @@ svg {
 }
 .stage-preview {
   background: var(--surface);
+  color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 24px;
@@ -1023,13 +1047,13 @@ svg {
   color: #ffffff;
 }
 .footer-accent-tile {
-  background: var(--hero-field);
+  background: var(--teal-accent);
   color: #ffffff;
   cursor: pointer;
   transition: background-color 150ms ease;
 }
 .footer-accent-tile:hover {
-  background: var(--hero-field-hover);
+  background: var(--teal-accent-hover);
 }
 .footer-accent-tile strong {
   font-size: 20px;
@@ -1206,11 +1230,11 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 .nav-count.accent {
-  background: var(--hero-field);
+  background: var(--primary);
   color: #ffffff;
 }
 
-/* Main L-Frame + Framed White Sheet */
+/* Main L-Frame + Layered Mist Work Sheet (Agar kartu putih & KPI menonjol) */
 .main {
   margin-left: 232px;
   padding: 0 8px 8px 0;
@@ -1233,7 +1257,7 @@ svg {
   color: #ffffff !important;
 }
 .main-sheet {
-  background: var(--surface);
+  background: var(--sheet-bg);
   border: 1px solid var(--chrome-border);
   border-radius: 16px;
   padding: 24px;
@@ -1310,13 +1334,14 @@ svg {
 }
 .mobile-menu { display: none; }
 
-/* Divided KPI Strip */
+/* Divided KPI Strip dengan Aksen Warna Semantik */
 .kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
+  overflow: hidden;
 }
 .kpi {
   padding: 16px 18px;
@@ -1326,12 +1351,28 @@ svg {
 .kpi + .kpi {
   border-left: 1px solid var(--border);
 }
+.kpi--cobalt {
+  background: #f0f5fc;
+  border-top: 3px solid #1d5fbf;
+}
+.kpi--teal {
+  background: #eef8f6;
+  border-top: 3px solid #0f766e;
+}
+.kpi--crimson {
+  background: #fef2f2;
+  border-top: 3px solid #dc2626;
+}
+.kpi--emerald {
+  background: #eefbf3;
+  border-top: 3px solid #15803d;
+}
 .kpi-clickable {
   cursor: pointer;
-  transition: background-color 140ms ease;
+  transition: filter 140ms ease;
 }
 .kpi-clickable:hover {
-  background: var(--ground);
+  filter: brightness(0.97);
 }
 .kpi-label {
   font-size: 13px;
@@ -1467,7 +1508,8 @@ html[data-page-route="overview"] .bottom-nav-item[data-page="overview"] {
   justify-content: space-between;
   align-items: center;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--rule);
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
 }
 .panel-header h2 {
   font-size: 15px;
@@ -1480,7 +1522,7 @@ html[data-page-route="overview"] .bottom-nav-item[data-page="overview"] {
 /* Tables */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; white-space: nowrap; text-align: left; }
-thead { border-bottom: 1px solid var(--border); }
+thead { background: #f8fafc; border-bottom: 1px solid var(--border); }
 th {
   height: 38px;
   padding: 0 16px;
